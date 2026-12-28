@@ -283,6 +283,11 @@
     input, select { width: 100%; padding: clamp(8px, 1vw, 11px) clamp(10px, 1.2vw, 13px); margin-bottom: 14px; border: 1px solid #c5d1df; border-radius: 8px; font-size: var(--fs-base); background: #fff; color: var(--mbg-text); }
     input:focus, select:focus { outline: none; border-color: var(--mbg-navy-2); box-shadow: 0 0 0 3px rgba(15, 52, 115, 0.14); }
 
+    input.time-24-input {
+      font-variant-numeric: tabular-nums;
+      letter-spacing: 0.05em;
+    }
+
     button { width: 100%; padding: clamp(9.5px, 1.1vw, 12px) 14px; border: none; border-radius: 9px; cursor: pointer; font-weight: 700; font-size: var(--fs-base); transition: transform 0.08s ease, filter 0.15s ease, background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease; }
     button:active:not(:disabled) { transform: scale(0.99); }
     button:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -463,7 +468,7 @@
     #modalJadwalDivisi .sched-row { position: relative; display: block; padding: 12px 48px 12px 12px; background: var(--mbg-surface); }
     #modalJadwalDivisi .sched-row-body { display: grid; grid-template-columns: 1fr 120px 92px; gap: 8px; align-items: center; }
     #modalJadwalDivisi .sched-night-row { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 6px; border-top: 1px dashed var(--mbg-border); font-size: var(--fs-xs); color: var(--mbg-navy); font-weight: 700; }
-    #modalJadwalDivisi .sched-night-row input[type="time"] { width: auto; min-width: 112px; margin: 0; padding: 5px 8px; }
+    #modalJadwalDivisi .sched-night-row input.time-24-input { width: auto; min-width: 112px; margin: 0; padding: 5px 8px; }
     #modalJadwalDivisi .sched-tolerance-info { grid-column: 1 / -1; font-size: var(--fs-xs); color: var(--mbg-navy-2); background: var(--mbg-surface); border: 1px solid var(--mbg-border); border-left: 3px solid var(--mbg-navy); border-radius: 6px; padding: 7px 10px; line-height: 1.45; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     #modalJadwalDivisi .btn-del-div-row { position: absolute; top: 10px; right: 10px; width: 30px; height: 30px; padding: 0; border-radius: 8px; background: var(--mbg-red-soft); color: var(--mbg-red); border: 1px solid #f0b5b5; font-size: 18px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
     #modalJadwalDivisi .btn-del-div-row:hover { background: var(--mbg-red); color: #ffffff; }
@@ -566,79 +571,17 @@
     .loading-sub { font-size: var(--fs-xs); font-weight: 600; color: var(--mbg-muted); line-height: 1.4; }
     @keyframes mbgSpin { to { transform: rotate(360deg); } }
 
-    /* Overlay Notifikasi Absen Ditolak (Transparan 90%, tanpa kartu putih, warna font kontras tinggi) */
     .absen-blocked-backdrop {
-      position: fixed;
-      inset: 0;
-      width: 100dvw;
-      height: 100dvh;
-      margin: 0;
-      padding: 18px;
-      background: rgba(7, 30, 73, 0.1);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      z-index: 3500;
+      position: fixed; inset: 0; width: 100dvw; height: 100dvh; margin: 0; padding: 18px;
+      background: rgba(7, 30, 73, 0.1); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; z-index: 3500;
     }
-    .absen-blocked-card {
-      width: min(360px, 92vw);
-      background: transparent;
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
-      border: none;
-      border-radius: var(--radius-lg);
-      padding: 24px 20px;
-      box-shadow: none;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12px;
-      text-align: center;
-    }
-    .absen-blocked-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 999px;
-      background: var(--mbg-red-soft);
-      color: var(--mbg-red);
-      border: 1.5px solid #e58e8e;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .absen-blocked-title {
-      margin: 0;
-      font-size: var(--fs-heading);
-      font-weight: 900;
-      color: #991b1b;
-      text-shadow: 0 0 10px rgba(255, 255, 255, 0.96), 0 1px 2px rgba(255, 255, 255, 0.92);
-    }
-    .absen-blocked-desc {
-      margin: 0;
-      font-size: var(--fs-sm);
-      font-weight: 700;
-      color: #0b1f44;
-      line-height: 1.45;
-      text-shadow: 0 0 10px rgba(255, 255, 255, 0.96), 0 1px 2px rgba(255, 255, 255, 0.92);
-    }
-    .absen-blocked-timer {
-      font-size: clamp(24px, 3.2vw, 30px);
-      font-weight: 900;
-      letter-spacing: 0.05em;
-      color: #7f1d1d;
-      background: transparent;
-      border: none;
-      border-radius: 0;
-      padding: 4px 0;
-      font-variant-numeric: tabular-nums;
-      text-shadow: 0 0 12px rgba(255, 255, 255, 0.98), 0 1px 3px rgba(255, 255, 255, 0.95);
-    }
-    .absen-blocked-actions {
-      width: 100%;
-      margin-top: 4px;
-    }
+    .absen-blocked-card { width: min(360px, 92vw); background: transparent; border: none; border-radius: var(--radius-lg); padding: 24px 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+    .absen-blocked-icon { width: 48px; height: 48px; border-radius: 999px; background: var(--mbg-red-soft); color: var(--mbg-red); border: 1.5px solid #e58e8e; display: inline-flex; align-items: center; justify-content: center; }
+    .absen-blocked-title { margin: 0; font-size: var(--fs-heading); font-weight: 900; color: #991b1b; text-shadow: 0 0 10px rgba(255, 255, 255, 0.96), 0 1px 2px rgba(255, 255, 255, 0.92); }
+    .absen-blocked-desc { margin: 0; font-size: var(--fs-sm); font-weight: 700; color: #0b1f44; line-height: 1.45; text-shadow: 0 0 10px rgba(255, 255, 255, 0.96), 0 1px 2px rgba(255, 255, 255, 0.92); }
+    .absen-blocked-timer { font-size: clamp(24px, 3.2vw, 30px); font-weight: 900; letter-spacing: 0.05em; color: #7f1d1d; padding: 4px 0; font-variant-numeric: tabular-nums; text-shadow: 0 0 12px rgba(255, 255, 255, 0.98), 0 1px 3px rgba(255, 255, 255, 0.95); }
+    .absen-blocked-actions { width: 100%; margin-top: 4px; }
   </style>
 </head>
 <body class="auth-bg">
@@ -1048,16 +991,22 @@
     <label for="newDivName">Nama Divisi Baru</label>
     <input type="text" id="newDivName" placeholder="Contoh: Quality Control" oninput="previewExistingDivisionRule()">
     <div class="two-col-inputs">
-      <div><label for="newDivStart">Jadwal Masuk (WIB)</label><input type="time" id="newDivStart" value="08:00" lang="id" data-hour-format="24"></div>
-      <div><label for="newDivHours">Durasi Kerja (Jam)</label><input type="number" id="newDivHours" min="1" max="24" value="8"></div>
+      <div>
+        <label for="newDivStart">Jadwal Masuk (24 Jam WIB)</label>
+        <input type="text" id="newDivStart" class="time-24-input" value="08:00" placeholder="HH:MM" inputmode="numeric" maxlength="5" autocomplete="off">
+      </div>
+      <div>
+        <label for="newDivHours">Durasi Kerja (Jam)</label>
+        <input type="number" id="newDivHours" min="1" max="24" value="8">
+      </div>
     </div>
     <div class="checkbox-row">
       <input type="checkbox" id="newDivTwoShift" onchange="$('newDivNightWrap').classList.toggle('hidden', !this.checked)">
       <label for="newDivTwoShift">Aktifkan 2 Shift (Pagi &amp; Malam seperti Keamanan)</label>
     </div>
     <div id="newDivNightWrap" class="hidden">
-      <label for="newDivNightStart">Jadwal Masuk Shift Malam (WIB)</label>
-      <input type="time" id="newDivNightStart" value="20:00" lang="id" data-hour-format="24">
+      <label for="newDivNightStart">Jadwal Masuk Shift Malam (24 Jam WIB)</label>
+      <input type="text" id="newDivNightStart" class="time-24-input" value="20:00" placeholder="HH:MM" inputmode="numeric" maxlength="5" autocomplete="off">
     </div>
     <div class="stack-gap">
       <button class="btn-primary" type="button" onclick="simpanDivisiBaru()">Simpan &amp; Sinkronkan Realtime</button>
@@ -1070,7 +1019,7 @@
   <div class="modal-card modal-wide" style="text-align:left;">
     <h3 style="margin:0 0 6px; color:var(--mbg-navy); text-align:center;">Pengaturan Jadwal Masuk Semua Divisi</h3>
     <p class="note" style="margin:0 0 12px;">
-      Toleransi baku: buka <strong>-15 mnt</strong>, tepat waktu <strong>+5 mnt</strong>, batas telat <strong>+66 mnt</strong> (format 24 jam).
+      Toleransi baku: buka <strong>-15 mnt</strong>, tepat waktu <strong>+5 mnt</strong>, batas telat <strong>+66 mnt</strong> (format 24 jam <code>HH:MM</code>).
     </p>
     <div id="schedEditorList" class="sched-grid"></div>
     <div class="stack-gap">
@@ -1180,7 +1129,7 @@
   </div>
 </div>
 
-<!-- OVERLAY NOTIFIKASI ABSEN DITOLAK (TRANSPARAN 90%, TANPA KARTU PUTIH) -->
+<!-- OVERLAY NOTIFIKASI ABSEN DITOLAK -->
 <div id="absenBlockedOverlay" class="absen-blocked-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="absenBlockedTitle">
   <div class="absen-blocked-card">
     <div class="absen-blocked-icon" aria-hidden="true">
@@ -1254,22 +1203,12 @@
   }
   const toggleModal = (id, show) => { $(id)?.classList.toggle('hidden', !show); syncAdminActionButtonsState(); };
 
-  function hideAbsenBlockedOverlay() {
-    $('absenBlockedOverlay')?.classList.add('hidden');
-  }
-  function kembaliKeLoginAwalDariBlokir() {
-    hideAbsenBlockedOverlay();
-    logout();
-    setAuthPage(0);
-  }
+  function hideAbsenBlockedOverlay() { $('absenBlockedOverlay')?.classList.add('hidden'); }
+  function kembaliKeLoginAwalDariBlokir() { hideAbsenBlockedOverlay(); logout(); setAuthPage(0); }
   function syncAbsenBlockedOverlay(user, info) {
     const overlay = $('absenBlockedOverlay');
     if (!overlay) return;
-    if (!currentUserId || !user || user.masuk) {
-      hideAbsenBlockedOverlay();
-      return;
-    }
-    if (!info?.locked || info.secondsLeft <= ABSEN_BLOCKED_AUTO_DISMISS_SEC) {
+    if (!currentUserId || !user || user.masuk || !info?.locked || info.secondsLeft <= ABSEN_BLOCKED_AUTO_DISMISS_SEC) {
       hideAbsenBlockedOverlay();
       return;
     }
@@ -1278,15 +1217,10 @@
     $('adminDashboard')?.classList.add('hidden');
     $('userDashboard')?.classList.remove('hidden');
 
-    const desc = $('absenBlockedDesc');
-    const timer = $('absenBlockedTimer');
+    const desc = $('absenBlockedDesc'), timer = $('absenBlockedTimer');
     const namaAkun = String(user.nama || user.email || '').trim().toUpperCase();
-    if (desc) {
-      desc.textContent = `Tidak bisa masuk absen — belum waktunya (${namaAkun} • ${info.sched.label}, jadwal ${info.startLabel} WIB). Dibuka pukul ${info.openLabel} WIB.`;
-    }
-    if (timer) {
-      timer.textContent = toHMS(info.secondsLeft);
-    }
+    if (desc) desc.textContent = `Tidak bisa masuk absen — belum waktunya (${namaAkun} • ${info.sched.label}, jadwal ${info.startLabel} WIB). Dibuka pukul ${info.openLabel} WIB.`;
+    if (timer) timer.textContent = toHMS(info.secondsLeft);
     overlay.classList.remove('hidden');
   }
 
@@ -1386,8 +1320,45 @@
   };
   const getDeletedDivisions = () => { try { const r = JSON.parse(safeStorageGet(DELETED_DIVISIONS_KEY, '[]') || '[]'); return Array.isArray(r) ? r.map(normalizeDivisionCode).filter(Boolean) : []; } catch { return []; } };
   const setDeletedDivisions = list => { const u = [...new Set((list || []).map(normalizeDivisionCode).filter(Boolean))]; safeStorageSet(DELETED_DIVISIONS_KEY, JSON.stringify(u)); return u; };
-  const normalizeTimeHHMM = raw => { const m = String(raw || '').trim().match(/^(\d{1,2}):([0-5]\d)(?::[0-5]\d)?$/); return m && Number(m[1]) <= 23 ? `${String(Number(m[1])).padStart(2, '0')}:${m[2]}` : null; };
-  const formatTime24Hour = raw => { const norm = normalizeTimeHHMM(raw) || '08:00'; const [h, m] = norm.split(':'); return `${String(Number(h) % 24).padStart(2, '0')}:${m}`; };
+
+  // Helper Format 24 Jam (HH:MM)
+  function normalizeTime24(raw) {
+    const cleaned = String(raw || '').trim().replace(/\s*(AM|PM)\s*/i, '');
+    const m = cleaned.match(/^(\d{1,2}):([0-5]\d)(?::[0-5]\d)?$/);
+    if (!m) return null;
+    const h = Number(m[1]);
+    if (h < 0 || h > 23) return null;
+    return `${String(h).padStart(2, '0')}:${m[2]}`;
+  }
+  const normalizeTimeHHMM = normalizeTime24;
+  const formatTime24Hour = raw => normalizeTime24(raw) || '08:00';
+  function formatTime24Typing(inputEl) {
+    if (!inputEl) return;
+    let digits = String(inputEl.value || '').replace(/\D+/g, '').slice(0, 4);
+    if (digits.length >= 3) {
+      inputEl.value = `${digits.slice(0, 2)}:${digits.slice(2)}`;
+    } else {
+      inputEl.value = digits;
+    }
+  }
+  function syncTime24Inputs(root = document) {
+    root.querySelectorAll('input.time-24-input').forEach(el => {
+      if (el.dataset.time24Bound) return;
+      el.dataset.time24Bound = '1';
+      el.addEventListener('input', () => {
+        formatTime24Typing(el);
+        const code = el.dataset.divCode;
+        if (code) updateSchedRowToleranceInfo(code);
+      });
+      el.addEventListener('blur', () => {
+        const norm = normalizeTime24(el.value);
+        if (norm) el.value = norm;
+        const code = el.dataset.divCode;
+        if (code) updateSchedRowToleranceInfo(code);
+      });
+    });
+  }
+
   const extractDriveIdFromUrl = url => { const m = String(url || '').trim().match(/[?&]id=([a-zA-Z0-9_-]+)/) || String(url || '').trim().match(/\/file\/d\/([a-zA-Z0-9_-]+)/); return m?.[1] || ''; };
   const normalizePhotoUrl = url => { const s = String(url || '').trim(); if (!s) return ''; if (s.startsWith('data:image/')) return s; const id = extractDriveIdFromUrl(s); return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w640` : s; };
 
@@ -1396,18 +1367,15 @@
     for (const [k, def] of Object.entries(DEFAULT_DIVISION_SCHEDULES)) {
       if (deletedSet.has(k) || (hasSaved && k !== 'CO_DRIVER' && k !== 'DISTRIBUSI' && !Object.prototype.hasOwnProperty.call(source, k))) continue;
       const ov = source?.[k] || {}, name = stripShiftTimeLabel(k === 'DISTRIBUSI' ? 'Driver' : (ov.name || def.name || k)) || def.name;
-      const start = normalizeTimeHHMM(ov.start) || def.start, isSec = typeof ov.isSecurity === 'boolean' ? ov.isSecurity : def.isSecurity;
+      const start = normalizeTime24(ov.start) || def.start, isSec = typeof ov.isSecurity === 'boolean' ? ov.isSecurity : def.isSecurity;
       out[k] = {
-        name,
-        label: formatShiftLabelDisplay(name, isSec, 'PAGI'),
-        start,
-        ...(isSec ? { nightStart: normalizeTimeHHMM(ov.nightStart) || def.nightStart || '20:00' } : {}),
+        name, label: formatShiftLabelDisplay(name, isSec, 'PAGI'), start,
+        ...(isSec ? { nightStart: normalizeTime24(ov.nightStart) || def.nightStart || '20:00' } : {}),
         workHours: Number(ov.workHours) || def.workHours,
         earlyMinutes: Number.isFinite(Number(ov.earlyMinutes)) ? Number(ov.earlyMinutes) : EARLY_MINUTES,
         onTimeMinutes: Number.isFinite(Number(ov.onTimeMinutes)) ? Number(ov.onTimeMinutes) : LATE_TOLERANCE_MINUTES,
         lateWindowMinutes: Number.isFinite(Number(ov.lateWindowMinutes)) ? Number(ov.lateWindowMinutes) : LATE_WINDOW_MINUTES,
-        isSecurity: isSec,
-        isCustom: Boolean(ov.isCustom)
+        isSecurity: isSec, isCustom: Boolean(ov.isCustom)
       };
     }
     if (source && typeof source === 'object') {
@@ -1415,30 +1383,24 @@
         const k = normalizeDivisionCode(rawK);
         if (!k || out[k] || deletedSet.has(k) || !ov || typeof ov !== 'object') continue;
         const name = stripShiftTimeLabel(ov.name || rawK) || rawK;
-        const start = normalizeTimeHHMM(ov.start) || '08:00';
+        const start = normalizeTime24(ov.start) || '08:00';
         const isSec = Boolean(ov.isSecurity);
         out[k] = {
-          name,
-          label: formatShiftLabelDisplay(name, isSec, 'PAGI'),
-          start,
-          ...(isSec ? { nightStart: normalizeTimeHHMM(ov.nightStart) || '20:00' } : {}),
+          name, label: formatShiftLabelDisplay(name, isSec, 'PAGI'), start,
+          ...(isSec ? { nightStart: normalizeTime24(ov.nightStart) || '20:00' } : {}),
           workHours: Number(ov.workHours) || 8,
           earlyMinutes: Number.isFinite(Number(ov.earlyMinutes)) ? Number(ov.earlyMinutes) : EARLY_MINUTES,
           onTimeMinutes: Number.isFinite(Number(ov.onTimeMinutes)) ? Number(ov.onTimeMinutes) : LATE_TOLERANCE_MINUTES,
           lateWindowMinutes: Number.isFinite(Number(ov.lateWindowMinutes)) ? Number(ov.lateWindowMinutes) : LATE_WINDOW_MINUTES,
-          isSecurity: isSec,
-          isCustom: true
+          isSecurity: isSec, isCustom: true
         };
       }
     }
     return out;
   }
   const loadDivisionSchedules = () => {
-    try {
-      return buildSchedulesObject(JSON.parse(safeStorageGet(DIVISION_SCHEDULES_KEY, 'null') || 'null'), getDeletedDivisions());
-    } catch {
-      return buildSchedulesObject(null, getDeletedDivisions());
-    }
+    try { return buildSchedulesObject(JSON.parse(safeStorageGet(DIVISION_SCHEDULES_KEY, 'null') || 'null'), getDeletedDivisions()); }
+    catch { return buildSchedulesObject(null, getDeletedDivisions()); }
   };
   let DIVISION_SCHEDULES = loadDivisionSchedules();
 
@@ -1447,9 +1409,7 @@
     const sched = DIVISION_SCHEDULES[code] || DEFAULT_DIVISION_SCHEDULES.KETUA;
     const isNight = typeof codeOrUser === 'object' && codeOrUser?.securityShift === 'MALAM' && sched.isSecurity;
     return {
-      code,
-      name: sched.name,
-      isSecurity: Boolean(sched.isSecurity),
+      code, name: sched.name, isSecurity: Boolean(sched.isSecurity),
       start: formatTime24Hour(isNight ? (sched.nightStart || '20:00') : (sched.start || '08:00')),
       nightStart: formatTime24Hour(sched.nightStart || '20:00'),
       workHours: Number(sched.workHours) || (sched.isSecurity ? 12 : 8),
@@ -1537,9 +1497,7 @@
       const addr = data?.address || {};
       const parts = [addr.village || addr.suburb || addr.hamlet || addr.neighbourhood, addr.city_district || addr.district || addr.municipality, addr.county || addr.city || addr.state_district].filter(Boolean);
       return parts.length ? [...new Set(parts)].slice(0, 3).join(', ') : (data?.display_name ? String(data.display_name).split(',').slice(0, 3).join(',').trim() : 'Lokasi GPS');
-    } catch {
-      return 'Lokasi GPS';
-    }
+    } catch { return 'Lokasi GPS'; }
   }
 
   function setCloudPill(text, isPending = false) {
@@ -1575,8 +1533,7 @@
         if (data.schedules && typeof data.schedules === 'object' && Object.keys(data.schedules).length) {
           DIVISION_SCHEDULES = buildSchedulesObject(data.schedules, deletedFromCloud);
           safeStorageSet(DIVISION_SCHEDULES_KEY, JSON.stringify(DIVISION_SCHEDULES));
-          syncRegDivisionSelect();
-          syncOrderSlots12UI();
+          syncRegDivisionSelect(); syncOrderSlots12UI();
         }
         if (Array.isArray(data.users) && data.users.length) {
           safeStorageSet(USERS_STORAGE_KEY, JSON.stringify(data.users));
@@ -1626,9 +1583,7 @@
     if (inRange(openMin, onTimeEndMin)) return { mode: 'ON_TIME', openMin, onTimeEndMin, lateEndMin };
     if (inRange((onTimeEndMin + 1) % 1440, lateEndMin)) return { mode: 'LATE', openMin, onTimeEndMin, lateEndMin };
     const diffBeforeOpen = ((openMin - nowMin) % 1440 + 1440) % 1440;
-    if (diffBeforeOpen > 0 && diffBeforeOpen <= 12 * 60) {
-      return { mode: 'EARLY', openMin, onTimeEndMin, lateEndMin, minutesLeft: diffBeforeOpen };
-    }
+    if (diffBeforeOpen > 0 && diffBeforeOpen <= 12 * 60) return { mode: 'EARLY', openMin, onTimeEndMin, lateEndMin, minutesLeft: diffBeforeOpen };
     return { mode: 'LOCKED', openMin, onTimeEndMin, lateEndMin };
   }
   const detectDivision = u => {
@@ -1660,68 +1615,34 @@
     const openSec = ((startSec - earlyMin * 60) % 86400 + 86400) % 86400;
     const { totalSec } = getWIBParts();
     const win = getWindowMinuteState(sched.start, totalSec, sched);
-    if (win.mode === 'ON_TIME' || win.mode === 'LATE') {
-      return { locked: false, secondsLeft: 0, openLabel: toHMS(openSec).slice(0, 5), startLabel: sched.start, sched };
-    }
+    if (win.mode === 'ON_TIME' || win.mode === 'LATE') return { locked: false, secondsLeft: 0, openLabel: toHMS(openSec).slice(0, 5), startLabel: sched.start, sched };
     const secondsLeft = ((openSec - totalSec) % 86400 + 86400) % 86400;
-    return {
-      locked: win.mode === 'EARLY' && secondsLeft > 0,
-      secondsLeft,
-      openLabel: toHMS(openSec).slice(0, 5),
-      startLabel: sched.start,
-      sched
-    };
+    return { locked: win.mode === 'EARLY' && secondsLeft > 0, secondsLeft, openLabel: toHMS(openSec).slice(0, 5), startLabel: sched.start, sched };
   }
 
   function syncUserEarlyCountdownUI() {
-    const box = $('dashEarlyCountdown');
-    const txt = $('dashEarlyCountdownText');
-    const clk = $('dashEarlyCountdownClock');
-    const btnMasuk = $('btnAbsenMasuk');
-    if (!currentUserId || !box || !btnMasuk) {
-      hideAbsenBlockedOverlay();
-      return;
-    }
+    const box = $('dashEarlyCountdown'), txt = $('dashEarlyCountdownText'), clk = $('dashEarlyCountdownClock'), btnMasuk = $('btnAbsenMasuk');
+    if (!currentUserId || !box || !btnMasuk) { hideAbsenBlockedOverlay(); return; }
     const user = getUsers().find(u => u.id === currentUserId);
-    if (!user || user.masuk) {
-      box.classList.add('hidden');
-      hideAbsenBlockedOverlay();
-      btnMasuk.disabled = false;
-      btnMasuk.textContent = 'Absen Masuk';
-      return;
-    }
+    if (!user || user.masuk) { box.classList.add('hidden'); hideAbsenBlockedOverlay(); btnMasuk.disabled = false; btnMasuk.textContent = 'Absen Masuk'; return; }
     const info = getEarlyLockInfo(user);
     syncAbsenBlockedOverlay(user, info);
     if (info.locked && info.secondsLeft > 0) {
       box.classList.remove('hidden');
       if (txt) txt.textContent = `Absen masuk ditolak — belum waktunya (${info.sched.label}, jadwal ${info.startLabel} WIB). Dibuka pukul ${info.openLabel} WIB:`;
       if (clk) clk.textContent = toHMS(info.secondsLeft);
-      btnMasuk.disabled = true;
-      btnMasuk.textContent = `Terkunci (${toHMS(info.secondsLeft)})`;
+      btnMasuk.disabled = true; btnMasuk.textContent = `Terkunci (${toHMS(info.secondsLeft)})`;
     } else {
-      box.classList.add('hidden');
-      btnMasuk.disabled = false;
-      btnMasuk.textContent = 'Absen Masuk';
+      box.classList.add('hidden'); btnMasuk.disabled = false; btnMasuk.textContent = 'Absen Masuk';
     }
   }
-
-  function startEarlyCountdownLoop() {
-    if (earlyCountdownTimer) clearInterval(earlyCountdownTimer);
-    earlyCountdownTimer = setInterval(syncUserEarlyCountdownUI, 1000);
-  }
+  function startEarlyCountdownLoop() { if (earlyCountdownTimer) clearInterval(earlyCountdownTimer); earlyCountdownTimer = setInterval(syncUserEarlyCountdownUI, 1000); }
 
   function renderHadirHariIni(users = getUsers()) {
-    const tbody = $('dashHadirBody');
-    if (!tbody) return;
-    const hadir = getSortedAdminUsers(users.filter((u) => Boolean(u.masuk) || (u.status && u.status !== 'Belum Hadir')));
-    if (!hadir.length) {
-      tbody.innerHTML = `<tr><td colspan="3" style="padding:12px;color:var(--mbg-muted);">Belum ada relawan hadir hari ini.</td></tr>`;
-      return;
-    }
-    tbody.innerHTML = hadir.map((u, idx) => {
-      const sched = getSchedule(u);
-      return `<tr><td>${idx + 1}</td><td>${escapeHtml(u.nama || '-')}</td><td>${renderDivisionHtml(u.divisi || sched.label, sched.isSecurity, sched.code)}</td></tr>`;
-    }).join('');
+    const tbody = $('dashHadirBody'); if (!tbody) return;
+    const hadir = getSortedAdminUsers(users.filter(u => Boolean(u.masuk) || (u.status && u.status !== 'Belum Hadir')));
+    if (!hadir.length) { tbody.innerHTML = `<tr><td colspan="3" style="padding:12px;color:var(--mbg-muted);">Belum ada relawan hadir hari ini.</td></tr>`; return; }
+    tbody.innerHTML = hadir.map((u, idx) => { const sched = getSchedule(u); return `<tr><td>${idx + 1}</td><td>${escapeHtml(u.nama || '-')}</td><td>${renderDivisionHtml(u.divisi || sched.label, sched.isSecurity, sched.code)}</td></tr>`; }).join('');
   }
 
   function setAuthPage(page) { authPage = page === 1 ? 1 : 0; $('authTrack').style.transform = `translateX(-${authPage * 50}%)`; $('formLogin')?.classList.toggle('is-hidden-pane', authPage !== 0); $('formAdminLogin')?.classList.toggle('is-hidden-pane', authPage !== 1); }
@@ -1793,40 +1714,30 @@
     $('btnAbsenMasuk').classList.toggle('hidden', Boolean(user.masuk)); $('btnAbsenPulang').classList.toggle('hidden', !user.masuk || Boolean(user.pulang));
     const foto = normalizePhotoUrl(user.fotoMasuk); $('dashBuktiMasuk').classList.toggle('hidden', !foto);
     if (foto) {
-      $('dashFotoMasuk').src = foto;
-      $('dashAreaMasuk').textContent = `Area: ${user.areaLokasiMasuk || 'Lokasi GPS'}`;
-      $('dashKoordinatMasuk').textContent = user.lokasiMasuk ? `(${user.lokasiMasuk})` : '';
+      $('dashFotoMasuk').src = foto; $('dashAreaMasuk').textContent = `Area: ${user.areaLokasiMasuk || 'Lokasi GPS'}`; $('dashKoordinatMasuk').textContent = user.lokasiMasuk ? `(${user.lokasiMasuk})` : '';
       if ((!user.areaLokasiMasuk || user.areaLokasiMasuk === 'GPS') && user.lokasiMasuk) {
         const [lat, lon] = String(user.lokasiMasuk).split(',').map(s => s.trim());
         if (lat && lon) {
           resolveAreaNameFromGPS(lat, lon).then(name => {
             if (!name || name === 'Lokasi GPS') return;
             const latest = getUsers(), idx = latest.findIndex(x => x.id === user.id);
-            if (idx !== -1 && latest[idx].areaLokasiMasuk !== name) {
-              latest[idx].areaLokasiMasuk = name;
-              safeStorageSet(USERS_STORAGE_KEY, JSON.stringify(latest));
-              if ($('dashAreaMasuk')) $('dashAreaMasuk').textContent = `Area: ${name}`;
-            }
+            if (idx !== -1 && latest[idx].areaLokasiMasuk !== name) { latest[idx].areaLokasiMasuk = name; safeStorageSet(USERS_STORAGE_KEY, JSON.stringify(latest)); if ($('dashAreaMasuk')) $('dashAreaMasuk').textContent = `Area: ${name}`; }
           });
         }
       }
     }
-    renderHadirHariIni(users);
-    syncUserEarlyCountdownUI();
-    startEarlyCountdownLoop();
+    renderHadirHariIni(users); syncUserEarlyCountdownUI(); startEarlyCountdownLoop();
   }
   function logout() {
     if (earlyCountdownTimer) { clearInterval(earlyCountdownTimer); earlyCountdownTimer = null; }
-    hideAbsenBlockedOverlay();
-    clearSession(true); currentUserId = null; isAdminAuthenticated = false; syncAdminActionButtonsState(); setAuthPage(0); setContainerMode(true); $('userDashboard').classList.add('hidden'); $('adminDashboard').classList.add('hidden'); $('authSection').classList.remove('hidden');
+    hideAbsenBlockedOverlay(); clearSession(true); currentUserId = null; isAdminAuthenticated = false; syncAdminActionButtonsState(); setAuthPage(0); setContainerMode(true); $('userDashboard').classList.add('hidden'); $('adminDashboard').classList.add('hidden'); $('authSection').classList.remove('hidden');
   }
   function hapusUser(id) { if (!isAdminAuthenticated || !confirm("Hapus relawan?")) return; saveUsers(getUsers().filter(u => u.id !== id)); renderAdminTable(); }
   function resetAbsenHarian() { if (!isAdminAuthenticated || !confirm("Reset absensi hari ini?")) return; saveUsers(getUsers().map(u => ({ ...u, masuk: null, pulang: null, status: 'Belum Hadir', fotoMasuk: null, lokasiMasuk: null, areaLokasiMasuk: null }))); renderAdminTable(); }
 
   function formatRegNamaInput(input) {
     if (!input) return;
-    const start = input.selectionStart ?? input.value.length;
-    const upper = String(input.value || '').toUpperCase();
+    const start = input.selectionStart ?? input.value.length, upper = String(input.value || '').toUpperCase();
     if (input.value !== upper) { input.value = upper; try { input.setSelectionRange(start, start); } catch {} }
   }
   function hideRegEmailSuggestions() { $('regEmailSuggestions')?.classList.add('hidden'); }
@@ -1842,8 +1753,7 @@
     if (input.value !== lower) { input.value = lower; try { input.setSelectionRange(start, start); } catch {} }
     const box = $('regEmailSuggestions'); if (!box) return;
     const atIdx = lower.indexOf('@'); if (atIdx === -1) { hideRegEmailSuggestions(); return; }
-    const localPart = lower.slice(0, atIdx), typedDomain = lower.slice(atIdx);
-    const matches = REG_EMAIL_DOMAINS.filter(d => d.startsWith(typedDomain)), list = matches.length ? matches : REG_EMAIL_DOMAINS;
+    const localPart = lower.slice(0, atIdx), typedDomain = lower.slice(atIdx), matches = REG_EMAIL_DOMAINS.filter(d => d.startsWith(typedDomain)), list = matches.length ? matches : REG_EMAIL_DOMAINS;
     box.innerHTML = list.map(domain => `<button type="button" class="email-suggest-item" onmousedown="event.preventDefault(); pilihSaranEmail('${domain}');"><span>${escapeHtml(localPart || 'nama')}${escapeHtml(domain)}</span><span style="font-size:10px;opacity:0.75;">Pilih</span></button>`).join('');
     box.classList.remove('hidden');
   }
@@ -1873,35 +1783,17 @@
 
   function bukaModalEditPenuh(id) {
     const u = getUsers().find(x => x.id === id); if (!u) return;
-    $('editFullId').value = u.id;
-    $('editFullNama').value = String(u.nama || '').toUpperCase();
-    $('editFullEmail').value = String(u.email || '').toLowerCase();
-    $('editFullMasuk').value = u.masuk || '';
-    $('editFullPulang').value = u.pulang || '';
-    $('editFullCatatan').value = u.catatan || '';
-    $('editFullArea').value = u.areaLokasiMasuk || '';
-    $('editFullCoord').value = u.lokasiMasuk || '';
+    $('editFullId').value = u.id; $('editFullNama').value = String(u.nama || '').toUpperCase(); $('editFullEmail').value = String(u.email || '').toLowerCase();
+    $('editFullMasuk').value = u.masuk || ''; $('editFullPulang').value = u.pulang || ''; $('editFullCatatan').value = u.catatan || '';
+    $('editFullArea').value = u.areaLokasiMasuk || ''; $('editFullCoord').value = u.lokasiMasuk || '';
     if ($('editFullFotoFile')) $('editFullFotoFile').value = '';
     pendingFullFotoData = undefined;
     const prev = $('editFullFotoPreview'), foto = normalizePhotoUrl(u.fotoMasuk);
     if (prev) { prev.src = foto || ''; prev.classList.toggle('hidden', !foto); }
     toggleModal('modalEditRelawan', true);
   }
-  function previewFullEditFoto(input) {
-    const f = input?.files?.[0];
-    if (!f) return;
-    convertImageFileTo34Compressed(f).then(s => {
-      pendingFullFotoData = s.dataUrl;
-      const prev = $('editFullFotoPreview');
-      if (prev) { prev.src = s.dataUrl; prev.classList.remove('hidden'); }
-    });
-  }
-  function hapusFotoFullEdit() {
-    pendingFullFotoData = null;
-    if ($('editFullFotoFile')) $('editFullFotoFile').value = '';
-    const prev = $('editFullFotoPreview');
-    if (prev) { prev.src = ''; prev.classList.add('hidden'); }
-  }
+  function previewFullEditFoto(input) { const f = input?.files?.[0]; if (!f) return; convertImageFileTo34Compressed(f).then(s => { pendingFullFotoData = s.dataUrl; const prev = $('editFullFotoPreview'); if (prev) { prev.src = s.dataUrl; prev.classList.remove('hidden'); } }); }
+  function hapusFotoFullEdit() { pendingFullFotoData = null; if ($('editFullFotoFile')) $('editFullFotoFile').value = ''; const prev = $('editFullFotoPreview'); if (prev) { prev.src = ''; prev.classList.add('hidden'); } }
   function simpanEditPenuhRelawan() {
     if (!isAdminAuthenticated) return;
     const id = $('editFullId').value, users = getUsers(), i = users.findIndex(x => x.id === id); if (i === -1) return;
@@ -1910,26 +1802,16 @@
   }
   function bukaModalAbsenMasuk() {
     if (!currentUserId) return;
-    const user = getUsers().find(u => u.id === currentUserId);
-    if (!user) return;
+    const user = getUsers().find(u => u.id === currentUserId); if (!user) return;
     const lockInfo = getEarlyLockInfo(user);
-    if (lockInfo.locked) {
-      syncUserEarlyCountdownUI();
-      return showToast(`Belum waktunya absen masuk. Dibuka pukul ${lockInfo.openLabel} WIB.`, "error", true);
-    }
+    if (lockInfo.locked) { syncUserEarlyCountdownUI(); return showToast(`Belum waktunya absen masuk. Dibuka pukul ${lockInfo.openLabel} WIB.`, "error", true); }
     pendingAbsenPhotoData = null; currentAreaName = null; currentGPS = null;
-    $('nativePhotoPreview')?.classList.add('hidden');
-    $('nativePhotoHint')?.classList.remove('hidden');
-    $('btnUlangFoto')?.classList.add('hidden');
-    $('btnBukaKameraHp')?.classList.remove('hidden');
-    setAbsenSaveButtonVisible(false);
-    setNativeCameraFacing(currentFacingMode);
-    toggleModal('modalAbsenMasuk', true);
+    $('nativePhotoPreview')?.classList.add('hidden'); $('nativePhotoHint')?.classList.remove('hidden'); $('btnUlangFoto')?.classList.add('hidden'); $('btnBukaKameraHp')?.classList.remove('hidden'); setAbsenSaveButtonVisible(false);
+    setNativeCameraFacing(currentFacingMode); toggleModal('modalAbsenMasuk', true);
     $('gpsStatusBox').textContent = "Mengambil lokasi GPS...";
     navigator.geolocation?.getCurrentPosition(async p => {
       const lat = p.coords.latitude.toFixed(6), lon = p.coords.longitude.toFixed(6);
-      currentGPS = `${lat}, ${lon}`;
-      $('gpsStatusBox').textContent = `Mencari nama lokasi (${currentGPS})...`;
+      currentGPS = `${lat}, ${lon}`; $('gpsStatusBox').textContent = `Mencari nama lokasi (${currentGPS})...`;
       currentAreaName = await resolveAreaNameFromGPS(lat, lon);
       if ($('gpsStatusBox')) $('gpsStatusBox').textContent = `${currentAreaName} (${currentGPS})`;
     }, () => { if ($('gpsStatusBox')) $('gpsStatusBox').textContent = "GPS tidak tersedia"; });
@@ -1940,14 +1822,8 @@
     if (!pendingAbsenPhotoData) return showToast("Ambil foto dulu.", "error");
     const users = getUsers(), i = users.findIndex(u => u.id === currentUserId); if (i === -1) return;
     const lockInfo = getEarlyLockInfo(users[i]);
-    if (lockInfo.locked) {
-      tutupModalAbsenMasuk();
-      syncUserEarlyCountdownUI();
-      return showToast(`Absen masuk ditolak. Dibuka pukul ${lockInfo.openLabel} WIB.`, "error", true);
-    }
-    const { jam } = getWIBParts();
-    const areaFinal = currentAreaName || (currentGPS ? 'Lokasi GPS' : '-');
-    const sched = getSchedule(users[i]);
+    if (lockInfo.locked) { tutupModalAbsenMasuk(); syncUserEarlyCountdownUI(); return showToast(`Absen masuk ditolak. Dibuka pukul ${lockInfo.openLabel} WIB.`, "error", true); }
+    const { jam } = getWIBParts(), areaFinal = currentAreaName || (currentGPS ? 'Lokasi GPS' : '-'), sched = getSchedule(users[i]);
     users[i] = { ...users[i], masuk: jam, status: hitungStatusMasuk(jam, sched.start, sched), fotoMasuk: pendingAbsenPhotoData, lokasiMasuk: currentGPS || '-', areaLokasiMasuk: areaFinal };
     saveUsers(users); tutupModalAbsenMasuk(); renderUserDashboard(); showToast("Absen masuk tersimpan.", "success");
   }
@@ -1970,11 +1846,7 @@
     const code = String(Math.floor(100000 + Math.random() * 900000));
     adminResetOtpCache = { email, code, expiresAt: Date.now() + 10 * 60 * 1000 };
     if (hasCloudApi()) {
-      try {
-        await fetchWithTimeout(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "send_admin_otp", email, otp: code }) });
-        showToast("OTP dikirim ke email admin.", "success");
-        return;
-      } catch {}
+      try { await fetchWithTimeout(API_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: JSON.stringify({ action: "send_admin_otp", email, otp: code }) }); showToast("OTP dikirim ke email admin.", "success"); return; } catch {}
     }
     showToast(`Mode lokal — Kode OTP: ${code}`, "success");
   }
@@ -1991,22 +1863,13 @@
   }
 
   function previewExistingDivisionRule() {
-    const rawName = ($('newDivName')?.value || '').trim();
-    const code = normalizeDivisionCode(rawName);
-    const saved = code ? DIVISION_SCHEDULES[code] : null;
-    const baseRule = getDivisionRuleConfig(saved ? code : 'KETUA');
+    const rawName = ($('newDivName')?.value || '').trim(), code = normalizeDivisionCode(rawName), saved = code ? DIVISION_SCHEDULES[code] : null, baseRule = getDivisionRuleConfig(saved ? code : 'KETUA');
     const noteEl = $('newDivRulePreview');
-    if (noteEl) {
-      const prefix = saved ? `Aturan database (${baseRule.name})` : 'Aturan database aktif';
-      noteEl.textContent = `${prefix}: buka -${baseRule.earlyMinutes} mnt, tepat waktu +${baseRule.onTimeMinutes} mnt, batas telat +${baseRule.lateWindowMinutes} mnt (24 jam).`;
-    }
+    if (noteEl) noteEl.textContent = `${saved ? `Aturan database (${baseRule.name})` : 'Aturan database aktif'}: buka -${baseRule.earlyMinutes} mnt, tepat waktu +${baseRule.onTimeMinutes} mnt, batas telat +${baseRule.lateWindowMinutes} mnt (24 jam).`;
     if (saved) {
       if ($('newDivStart')) $('newDivStart').value = formatTime24Hour(saved.start || '08:00');
       if ($('newDivHours')) $('newDivHours').value = Number(saved.workHours) || (saved.isSecurity ? 12 : 8);
-      if ($('newDivTwoShift')) {
-        $('newDivTwoShift').checked = Boolean(saved.isSecurity);
-        $('newDivNightWrap')?.classList.toggle('hidden', !saved.isSecurity);
-      }
+      if ($('newDivTwoShift')) { $('newDivTwoShift').checked = Boolean(saved.isSecurity); $('newDivNightWrap')?.classList.toggle('hidden', !saved.isSecurity); }
       if ($('newDivNightStart')) $('newDivNightStart').value = formatTime24Hour(saved.nightStart || '20:00');
     }
   }
@@ -2018,47 +1881,38 @@
     if ($('newDivTwoShift')) $('newDivTwoShift').checked = false;
     $('newDivNightWrap')?.classList.add('hidden');
     if ($('newDivNightStart')) $('newDivNightStart').value = baseRule.nightStart || '20:00';
-    previewExistingDivisionRule();
-    toggleModal('modalDivisiBaru', true);
+    previewExistingDivisionRule(); syncTime24Inputs($('modalDivisiBaru')); toggleModal('modalDivisiBaru', true);
   }
   function simpanDivisiBaru() {
     if (!isAdminAuthenticated) return;
     const n = ($('newDivName')?.value || '').trim();
     if (!n) return showToast("Nama divisi wajib diisi.", "error");
-    const k = normalizeDivisionCode(n);
-    const existing = DIVISION_SCHEDULES[k] || DEFAULT_DIVISION_SCHEDULES[k] || {};
-    const rule = getDivisionRuleConfig(k);
+    const start24 = normalizeTime24($('newDivStart')?.value);
+    if (!start24) return showToast("Format jam masuk harus 24 jam (HH:MM, 00:00–23:59).", "error");
     const isTwoShift = Boolean($('newDivTwoShift')?.checked);
-    const start24 = formatTime24Hour($('newDivStart')?.value || existing.start || rule.start || '08:00');
-    const night24 = formatTime24Hour($('newDivNightStart')?.value || existing.nightStart || rule.nightStart || '20:00');
-    const workHours = Number($('newDivHours')?.value) || Number(existing.workHours) || (isTwoShift ? 12 : 8);
+    const night24 = normalizeTime24($('newDivNightStart')?.value || '20:00');
+    if (isTwoShift && !night24) return showToast("Format jam shift malam harus 24 jam (HH:MM).", "error");
 
+    const k = normalizeDivisionCode(n), existing = DIVISION_SCHEDULES[k] || DEFAULT_DIVISION_SCHEDULES[k] || {}, rule = getDivisionRuleConfig(k);
+    const workHours = Number($('newDivHours')?.value) || Number(existing.workHours) || (isTwoShift ? 12 : 8);
     DIVISION_SCHEDULES[k] = {
-      name: stripShiftTimeLabel(n) || n,
-      label: formatShiftLabelDisplay(n, isTwoShift, 'PAGI'),
-      start: start24,
+      name: stripShiftTimeLabel(n) || n, label: formatShiftLabelDisplay(n, isTwoShift, 'PAGI'), start: start24,
       ...(isTwoShift ? { nightStart: night24 } : {}),
-      workHours,
-      earlyMinutes: rule.earlyMinutes,
-      onTimeMinutes: rule.onTimeMinutes,
-      lateWindowMinutes: rule.lateWindowMinutes,
-      isSecurity: isTwoShift,
-      isCustom: true
+      workHours, earlyMinutes: rule.earlyMinutes, onTimeMinutes: rule.onTimeMinutes, lateWindowMinutes: rule.lateWindowMinutes,
+      isSecurity: isTwoShift, isCustom: true
     };
     const deleted = setDeletedDivisions(getDeletedDivisions().filter(x => x !== k));
     safeStorageSet(DIVISION_SCHEDULES_KEY, JSON.stringify(DIVISION_SCHEDULES));
-    syncRegDivisionSelect();
-    syncOrderSlots12UI();
-    pushMetaToCloud({ schedules: DIVISION_SCHEDULES, deletedDivisions: deleted });
-    toggleModal('modalDivisiBaru', false); renderAdminTable(); showToast(`Divisi ${DIVISION_SCHEDULES[k].name} tersimpan sesuai aturan database.`, "success");
+    syncRegDivisionSelect(); syncOrderSlots12UI(); pushMetaToCloud({ schedules: DIVISION_SCHEDULES, deletedDivisions: deleted });
+    toggleModal('modalDivisiBaru', false); renderAdminTable(); showToast(`Divisi ${DIVISION_SCHEDULES[k].name} tersimpan (24 jam).`, "success");
   }
 
   function formatToleranceSummary(startHHMM, isSecurity = false, nightHHMM = '20:00', rule = null) {
     const earlyMin = Number.isFinite(Number(rule?.earlyMinutes)) ? Number(rule.earlyMinutes) : EARLY_MINUTES;
     const onTimeMin = Number.isFinite(Number(rule?.onTimeMinutes)) ? Number(rule.onTimeMinutes) : LATE_TOLERANCE_MINUTES;
     const lateWinMin = Number.isFinite(Number(rule?.lateWindowMinutes)) ? Number(rule.lateWindowMinutes) : LATE_WINDOW_MINUTES;
-    const toMin = hhmm => { const m = String(hhmm || '08:00').match(/^(\d{1,2}):([0-5]\d)$/); return m ? Number(m[1]) * 60 + Number(m[2]) : 480; };
-    const fmt = min => { const norm = ((min % 1440) + 1440) % 1440; return formatTime24Hour(`${String(Math.floor(norm / 60)).padStart(2, '0')}:${String(norm % 60).padStart(2, '0')}`); };
+    const toMin = hhmm => { const m = String(normalizeTime24(hhmm) || '08:00').match(/^(\d{1,2}):([0-5]\d)$/); return m ? Number(m[1]) * 60 + Number(m[2]) : 480; };
+    const fmt = min => toHHMM(min);
     const baseStart = toMin(startHHMM);
     const pagiInfo = `Buka ${fmt(baseStart - earlyMin)} • Tepat ${fmt(baseStart)}–${fmt(baseStart + onTimeMin)} • Batas telat ${fmt(baseStart + lateWinMin)} WIB`;
     if (!isSecurity) return pagiInfo;
@@ -2072,15 +1926,13 @@
   }
   function hapusBarisJadwalDivisi(code) {
     if (!isAdminAuthenticated) return;
-    const keys = Object.keys(DIVISION_SCHEDULES);
-    if (keys.length <= 1) return showToast("Minimal harus ada 1 divisi tersisa.", "error");
+    if (Object.keys(DIVISION_SCHEDULES).length <= 1) return showToast("Minimal harus ada 1 divisi tersisa.", "error");
     const divName = DIVISION_SCHEDULES[code]?.name || code;
     if (!confirm(`Hapus divisi "${divName}" dari pengaturan jadwal?`)) return;
     delete DIVISION_SCHEDULES[code];
     const deleted = setDeletedDivisions([...getDeletedDivisions(), code]);
     safeStorageSet(DIVISION_SCHEDULES_KEY, JSON.stringify(DIVISION_SCHEDULES));
-    syncRegDivisionSelect();
-    saveOrderSlots12(getOrderSlots12().filter(c => c !== code));
+    syncRegDivisionSelect(); saveOrderSlots12(getOrderSlots12().filter(c => c !== code));
     pushMetaToCloud({ schedules: DIVISION_SCHEDULES, deletedDivisions: deleted });
     bukaModalJadwalDivisi(); renderAdminTable();
   }
@@ -2088,32 +1940,33 @@
     $('schedEditorList').innerHTML = Object.entries(DIVISION_SCHEDULES).map(([k, v]) => {
       const startVal = formatTime24Hour(v.start), nightVal = formatTime24Hour(v.nightStart || '20:00'), hoursVal = Number(v.workHours) || (v.isSecurity ? 12 : 8);
       const shiftSubHtml = v.isSecurity ? `<div class="sched-sub">2 Shift (Pagi &amp; Malam)</div>` : '';
-      return `<div class="sched-row" data-div-code="${escapeHtml(k)}"><div class="sched-row-body"><div><label class="div-upper" for="schedStart_${escapeHtml(k)}">${escapeHtml(formatDivisionDisplayText(v.name))}</label>${shiftSubHtml}</div><div><label class="sched-sub" for="schedStart_${escapeHtml(k)}">Jam Masuk</label><input id="schedStart_${escapeHtml(k)}" type="time" lang="id" data-hour-format="24" value="${escapeHtml(startVal)}" onchange="updateSchedRowToleranceInfo('${escapeHtml(k)}')"></div><div><label class="sched-sub" for="schedHours_${escapeHtml(k)}">Durasi (Jam)</label><input id="schedHours_${escapeHtml(k)}" type="number" min="1" max="24" value="${hoursVal}"></div>${v.isSecurity ? `<div class="sched-night-row"><label for="schedNight_${escapeHtml(k)}">Jam Masuk Malam:</label><input id="schedNight_${escapeHtml(k)}" type="time" lang="id" data-hour-format="24" value="${escapeHtml(nightVal)}" onchange="updateSchedRowToleranceInfo('${escapeHtml(k)}')"></div>` : ''}<div id="schedInfo_${escapeHtml(k)}" class="sched-tolerance-info">${escapeHtml(formatToleranceSummary(startVal, Boolean(v.isSecurity), nightVal, v))}</div></div><button type="button" class="btn-del-div-row" title="Hapus divisi" onclick="hapusBarisJadwalDivisi('${escapeHtml(k)}')">&times;</button></div>`;
+      return `<div class="sched-row" data-div-code="${escapeHtml(k)}"><div class="sched-row-body"><div><label class="div-upper" for="schedStart_${escapeHtml(k)}">${escapeHtml(formatDivisionDisplayText(v.name))}</label>${shiftSubHtml}</div><div><label class="sched-sub" for="schedStart_${escapeHtml(k)}">Jam Masuk (24j)</label><input id="schedStart_${escapeHtml(k)}" data-div-code="${escapeHtml(k)}" class="time-24-input" type="text" placeholder="HH:MM" inputmode="numeric" maxlength="5" autocomplete="off" value="${escapeHtml(startVal)}"></div><div><label class="sched-sub" for="schedHours_${escapeHtml(k)}">Durasi (Jam)</label><input id="schedHours_${escapeHtml(k)}" type="number" min="1" max="24" value="${hoursVal}"></div>${v.isSecurity ? `<div class="sched-night-row"><label for="schedNight_${escapeHtml(k)}">Jam Masuk Malam (24j):</label><input id="schedNight_${escapeHtml(k)}" data-div-code="${escapeHtml(k)}" class="time-24-input" type="text" placeholder="HH:MM" inputmode="numeric" maxlength="5" autocomplete="off" value="${escapeHtml(nightVal)}"></div>` : ''}<div id="schedInfo_${escapeHtml(k)}" class="sched-tolerance-info">${escapeHtml(formatToleranceSummary(startVal, Boolean(v.isSecurity), nightVal, v))}</div></div><button type="button" class="btn-del-div-row" title="Hapus divisi" onclick="hapusBarisJadwalDivisi('${escapeHtml(k)}')">&times;</button></div>`;
     }).join('');
-    toggleModal('modalJadwalDivisi', true);
+    syncTime24Inputs($('modalJadwalDivisi')); toggleModal('modalJadwalDivisi', true);
   }
   function simpanJadwalDivisi() {
     if (!isAdminAuthenticated) return;
+    let hasInvalid = false;
     Object.keys(DIVISION_SCHEDULES).forEach(k => {
-      const startVal = normalizeTimeHHMM($(`schedStart_${k}`)?.value), hoursVal = Number($(`schedHours_${k}`)?.value);
-      if (startVal) DIVISION_SCHEDULES[k].start = formatTime24Hour(startVal);
+      const startVal = normalizeTime24($(`schedStart_${k}`)?.value), hoursVal = Number($(`schedHours_${k}`)?.value);
+      if (!startVal) hasInvalid = true;
+      else DIVISION_SCHEDULES[k].start = startVal;
       if (hoursVal >= 1 && hoursVal <= 24) DIVISION_SCHEDULES[k].workHours = hoursVal;
-      if (DIVISION_SCHEDULES[k].isSecurity) { const nightVal = normalizeTimeHHMM($(`schedNight_${k}`)?.value); if (nightVal) DIVISION_SCHEDULES[k].nightStart = formatTime24Hour(nightVal); }
+      if (DIVISION_SCHEDULES[k].isSecurity) {
+        const nightVal = normalizeTime24($(`schedNight_${k}`)?.value);
+        if (!nightVal) hasInvalid = true;
+        else DIVISION_SCHEDULES[k].nightStart = nightVal;
+      }
     });
+    if (hasInvalid) return showToast("Periksa kembali format jam 24 jam (HH:MM, 00:00–23:59).", "error");
     safeStorageSet(DIVISION_SCHEDULES_KEY, JSON.stringify(DIVISION_SCHEDULES));
-    syncRegDivisionSelect();
-    pushMetaToCloud({ schedules: DIVISION_SCHEDULES, deletedDivisions: getDeletedDivisions() });
-    toggleModal('modalJadwalDivisi', false); renderAdminTable(); showToast("Jadwal divisi diperbarui.", "success");
+    syncRegDivisionSelect(); pushMetaToCloud({ schedules: DIVISION_SCHEDULES, deletedDivisions: getDeletedDivisions() });
+    toggleModal('modalJadwalDivisi', false); renderAdminTable(); showToast("Jadwal divisi diperbarui (24 jam).", "success");
   }
 
   function triggerDownloadBlob(blob, filename) {
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = filename;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    const url = URL.createObjectURL(blob), a = document.createElement('a');
+    a.href = url; a.download = filename; document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
@@ -2126,25 +1979,16 @@
     const cfg = getExportPaperConfig(), rows = getSortedAdminUsers(getUsers());
     toggleModal('modalExportOptions', false);
     const headers = ['No', 'Nama Relawan', 'E-mail', 'Divisi / Shift', 'Jadwal Masuk', 'Masuk', 'Pulang', 'Durasi', 'Lokasi Masuk', 'Keterangan'];
-    const dataRows = rows.map((u, idx) => {
-      const sched = getSchedule(u);
-      return [idx + 1, String(u.nama || '').toUpperCase(), String(u.email || '').toLowerCase(), formatShiftLabelDisplay(u.divisi || sched.label, sched.isSecurity, sched.code), `${sched.start} WIB (${getRentang(sched.start, sched)})`, u.masuk || '00:00:00', u.pulang || '00:00:00', (u.masuk && u.pulang) ? hitungDurasi(u.masuk, u.pulang) : '00:00:00', `${u.areaLokasiMasuk || '-'} (${u.lokasiMasuk || '-'})`, u.catatan || '-'];
-    });
+    const dataRows = rows.map((u, idx) => { const sched = getSchedule(u); return [idx + 1, String(u.nama || '').toUpperCase(), String(u.email || '').toLowerCase(), formatShiftLabelDisplay(u.divisi || sched.label, sched.isSecurity, sched.code), `${sched.start} WIB (${getRentang(sched.start, sched)})`, u.masuk || '00:00:00', u.pulang || '00:00:00', (u.masuk && u.pulang) ? hitungDurasi(u.masuk, u.pulang) : '00:00:00', `${u.areaLokasiMasuk || '-'} (${u.lokasiMasuk || '-'})`, u.catatan || '-']; });
     if (pendingExportFormat === 'CSV') {
       const csv = [headers, ...dataRows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',')).join('\n');
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      triggerDownloadBlob(blob, 'rekap_absensi.csv');
-      showToast("File CSV diunduh.", "success");
-      return;
+      triggerDownloadBlob(new Blob([csv], { type: 'text/csv;charset=utf-8;' }), 'rekap_absensi.csv'); showToast("File CSV diunduh.", "success"); return;
     }
     if ((pendingExportFormat === 'XLSX' || pendingExportFormat === 'XLS') && window.ExcelJS) {
       const wb = new ExcelJS.Workbook(), ws = wb.addWorksheet('Rekap Absensi');
       ws.pageSetup = { paperSize: 9, orientation: cfg.orientation }; ws.addRow(headers); dataRows.forEach(r => ws.addRow(r));
       const buf = await wb.xlsx.writeBuffer(), ext = pendingExportFormat === 'XLS' ? 'xls' : 'xlsx';
-      const blob = new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-      triggerDownloadBlob(blob, `rekap_absensi.${ext}`);
-      showToast(`File ${pendingExportFormat} diunduh.`, "success");
-      return;
+      triggerDownloadBlob(new Blob([buf], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' }), `rekap_absensi.${ext}`); showToast(`File ${pendingExportFormat} diunduh.`, "success"); return;
     }
     const win = window.open('', '_blank');
     if (!win) return showToast("Izinkan pop-up untuk cetak PDF.", "error");
@@ -2153,23 +1997,15 @@
   }
 
   async function restoreSessionOnLoad() {
-    syncRegDivisionSelect();
+    syncRegDivisionSelect(); syncTime24Inputs(document);
     const s = getSession();
     if (!s) { setContainerMode(true); setAuthPage(0); sanitizeAndMaskAdminPin(); hideLoading(true); return; }
     if (s.role === "admin") {
-      isAdminAuthenticated = true; setContainerMode(false);
-      $('authSection').classList.add('hidden'); $('adminDashboard').classList.remove('hidden');
-      syncOrderSlots12UI(); renderAdminTable();
-      await pullFromCloud(false, { bypassCooldown: true });
-      hideLoading(true);
-      return;
+      isAdminAuthenticated = true; setContainerMode(false); $('authSection').classList.add('hidden'); $('adminDashboard').classList.remove('hidden');
+      syncOrderSlots12UI(); renderAdminTable(); await pullFromCloud(false, { bypassCooldown: true }); hideLoading(true); return;
     }
     if (s.role === "user" && s.userId) {
-      currentUserId = s.userId; renderUserDashboard();
-      await pullFromCloud(false, { bypassCooldown: true });
-      renderUserDashboard();
-      hideLoading(true);
-      return;
+      currentUserId = s.userId; renderUserDashboard(); await pullFromCloud(false, { bypassCooldown: true }); renderUserDashboard(); hideLoading(true); return;
     }
     hideLoading(true);
   }
