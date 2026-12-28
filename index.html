@@ -467,6 +467,11 @@
     }
     #modalJadwalDivisi .sched-row { position: relative; display: block; padding: 12px 48px 12px 12px; background: var(--mbg-surface); }
     #modalJadwalDivisi .sched-row-body { display: grid; grid-template-columns: 1fr 120px 92px; gap: 8px; align-items: center; }
+    #modalJadwalDivisi .sched-row-body > div:nth-child(2) > label.sched-sub,
+    #modalJadwalDivisi .sched-row-body > div:nth-child(3) > label.sched-sub {
+      display: block;
+      text-align: center;
+    }
     #modalJadwalDivisi .sched-night-row { grid-column: 1 / -1; display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 6px; border-top: 1px dashed var(--mbg-border); font-size: var(--fs-xs); color: var(--mbg-navy); font-weight: 700; }
     #modalJadwalDivisi .sched-night-row input.time-24-input { width: auto; min-width: 112px; margin: 0; padding: 5px 8px; }
     #modalJadwalDivisi .sched-tolerance-info { grid-column: 1 / -1; font-size: var(--fs-xs); color: var(--mbg-navy-2); background: var(--mbg-surface); border: 1px solid var(--mbg-border); border-left: 3px solid var(--mbg-navy); border-radius: 6px; padding: 7px 10px; line-height: 1.45; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
@@ -996,7 +1001,7 @@
         <input type="text" id="newDivStart" class="time-24-input" value="08:00" placeholder="HH:MM" inputmode="numeric" maxlength="5" autocomplete="off">
       </div>
       <div>
-        <label for="newDivHours">Durasi Kerja (Jam)</label>
+        <label for="newDivHours">Durasi Jam</label>
         <input type="number" id="newDivHours" min="1" max="24" value="8">
       </div>
     </div>
@@ -1321,7 +1326,6 @@
   const getDeletedDivisions = () => { try { const r = JSON.parse(safeStorageGet(DELETED_DIVISIONS_KEY, '[]') || '[]'); return Array.isArray(r) ? r.map(normalizeDivisionCode).filter(Boolean) : []; } catch { return []; } };
   const setDeletedDivisions = list => { const u = [...new Set((list || []).map(normalizeDivisionCode).filter(Boolean))]; safeStorageSet(DELETED_DIVISIONS_KEY, JSON.stringify(u)); return u; };
 
-  // Helper Format 24 Jam (HH:MM)
   function normalizeTime24(raw) {
     const cleaned = String(raw || '').trim().replace(/\s*(AM|PM)\s*/i, '');
     const m = cleaned.match(/^(\d{1,2}):([0-5]\d)(?::[0-5]\d)?$/);
@@ -1940,7 +1944,7 @@
     $('schedEditorList').innerHTML = Object.entries(DIVISION_SCHEDULES).map(([k, v]) => {
       const startVal = formatTime24Hour(v.start), nightVal = formatTime24Hour(v.nightStart || '20:00'), hoursVal = Number(v.workHours) || (v.isSecurity ? 12 : 8);
       const shiftSubHtml = v.isSecurity ? `<div class="sched-sub">2 Shift (Pagi &amp; Malam)</div>` : '';
-      return `<div class="sched-row" data-div-code="${escapeHtml(k)}"><div class="sched-row-body"><div><label class="div-upper" for="schedStart_${escapeHtml(k)}">${escapeHtml(formatDivisionDisplayText(v.name))}</label>${shiftSubHtml}</div><div><label class="sched-sub" for="schedStart_${escapeHtml(k)}">Jam Masuk (24j)</label><input id="schedStart_${escapeHtml(k)}" data-div-code="${escapeHtml(k)}" class="time-24-input" type="text" placeholder="HH:MM" inputmode="numeric" maxlength="5" autocomplete="off" value="${escapeHtml(startVal)}"></div><div><label class="sched-sub" for="schedHours_${escapeHtml(k)}">Durasi (Jam)</label><input id="schedHours_${escapeHtml(k)}" type="number" min="1" max="24" value="${hoursVal}"></div>${v.isSecurity ? `<div class="sched-night-row"><label for="schedNight_${escapeHtml(k)}">Jam Masuk Malam (24j):</label><input id="schedNight_${escapeHtml(k)}" data-div-code="${escapeHtml(k)}" class="time-24-input" type="text" placeholder="HH:MM" inputmode="numeric" maxlength="5" autocomplete="off" value="${escapeHtml(nightVal)}"></div>` : ''}<div id="schedInfo_${escapeHtml(k)}" class="sched-tolerance-info">${escapeHtml(formatToleranceSummary(startVal, Boolean(v.isSecurity), nightVal, v))}</div></div><button type="button" class="btn-del-div-row" title="Hapus divisi" onclick="hapusBarisJadwalDivisi('${escapeHtml(k)}')">&times;</button></div>`;
+      return `<div class="sched-row" data-div-code="${escapeHtml(k)}"><div class="sched-row-body"><div><label class="div-upper" for="schedStart_${escapeHtml(k)}">${escapeHtml(formatDivisionDisplayText(v.name))}</label>${shiftSubHtml}</div><div><label class="sched-sub" for="schedStart_${escapeHtml(k)}">Jam Masuk</label><input id="schedStart_${escapeHtml(k)}" data-div-code="${escapeHtml(k)}" class="time-24-input" type="text" placeholder="HH:MM" inputmode="numeric" maxlength="5" autocomplete="off" value="${escapeHtml(startVal)}"></div><div><label class="sched-sub" for="schedHours_${escapeHtml(k)}">Durasi Jam</label><input id="schedHours_${escapeHtml(k)}" type="number" min="1" max="24" value="${hoursVal}"></div>${v.isSecurity ? `<div class="sched-night-row"><label for="schedNight_${escapeHtml(k)}">Jam Masuk Malam (24j):</label><input id="schedNight_${escapeHtml(k)}" data-div-code="${escapeHtml(k)}" class="time-24-input" type="text" placeholder="HH:MM" inputmode="numeric" maxlength="5" autocomplete="off" value="${escapeHtml(nightVal)}"></div>` : ''}<div id="schedInfo_${escapeHtml(k)}" class="sched-tolerance-info">${escapeHtml(formatToleranceSummary(startVal, Boolean(v.isSecurity), nightVal, v))}</div></div><button type="button" class="btn-del-div-row" title="Hapus divisi" onclick="hapusBarisJadwalDivisi('${escapeHtml(k)}')">&times;</button></div>`;
     }).join('');
     syncTime24Inputs($('modalJadwalDivisi')); toggleModal('modalJadwalDivisi', true);
   }
