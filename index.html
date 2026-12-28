@@ -568,7 +568,7 @@
     .loading-sub { font-size: var(--fs-xs); font-weight: 600; color: var(--mbg-muted); line-height: 1.4; }
     @keyframes mbgSpin { to { transform: rotate(360deg); } }
 
-    /* Overlay Notifikasi Absen Ditolak (Tanpa background putih, hanya angka timer mundur) */
+    /* Overlay Notifikasi Absen Ditolak (Transparan 90%, tanpa kartu putih, hanya angka timer mundur) */
     .absen-blocked-backdrop {
       position: fixed;
       inset: 0;
@@ -576,7 +576,7 @@
       height: 100dvh;
       margin: 0;
       padding: 18px;
-      background: rgba(7, 30, 73, 0.85);
+      background: rgba(7, 30, 73, 0.1);
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
       display: flex;
@@ -1179,7 +1179,7 @@
   </div>
 </div>
 
-<!-- OVERLAY NOTIFIKASI ABSEN DITOLAK (85% TRANSPARAN, TANPA KARTU PUTIH) -->
+<!-- OVERLAY NOTIFIKASI ABSEN DITOLAK (TRANSPARAN 90%, TANPA KARTU PUTIH) -->
 <div id="absenBlockedOverlay" class="absen-blocked-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="absenBlockedTitle">
   <div class="absen-blocked-card">
     <div class="absen-blocked-icon" aria-hidden="true">
