@@ -567,6 +567,76 @@
     .loading-title { font-size: var(--fs-base); font-weight: 800; color: var(--mbg-navy); }
     .loading-sub { font-size: var(--fs-xs); font-weight: 600; color: var(--mbg-muted); line-height: 1.4; }
     @keyframes mbgSpin { to { transform: rotate(360deg); } }
+
+    /* Overlay Notifikasi Absen Ditolak (Gaya Sinkronisasi Cloud, Transparan 85%) */
+    .absen-blocked-backdrop {
+      position: fixed;
+      inset: 0;
+      width: 100dvw;
+      height: 100dvh;
+      margin: 0;
+      padding: 18px;
+      background: rgba(7, 30, 73, 0.85);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 3500;
+    }
+    .absen-blocked-card {
+      width: min(360px, 92vw);
+      background: rgba(255, 255, 255, 0.96);
+      border: 1px solid #f0b5b5;
+      border-top: 4px solid var(--mbg-red);
+      border-radius: var(--radius-lg);
+      padding: 24px 20px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+    }
+    .absen-blocked-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 999px;
+      background: var(--mbg-red-soft);
+      color: var(--mbg-red);
+      border: 1.5px solid #e58e8e;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .absen-blocked-title {
+      margin: 0;
+      font-size: var(--fs-heading);
+      font-weight: 800;
+      color: var(--mbg-red);
+    }
+    .absen-blocked-desc {
+      margin: 0;
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: var(--mbg-navy);
+      line-height: 1.45;
+    }
+    .absen-blocked-timer {
+      font-size: clamp(22px, 3vw, 28px);
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      color: var(--mbg-red);
+      background: var(--mbg-red-soft);
+      border: 1px solid #f0b5b5;
+      border-radius: 10px;
+      padding: 8px 16px;
+      font-variant-numeric: tabular-nums;
+    }
+    .absen-blocked-actions {
+      width: 100%;
+      margin-top: 4px;
+    }
   </style>
 </head>
 <body class="auth-bg">
@@ -1108,6 +1178,27 @@
   </div>
 </div>
 
+<!-- OVERLAY NOTIFIKASI ABSEN DITOLAK (85% TRANSPARAN) -->
+<div id="absenBlockedOverlay" class="absen-blocked-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="absenBlockedTitle">
+  <div class="absen-blocked-card">
+    <div class="absen-blocked-icon" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="26" height="26" fill="none">
+        <circle cx="12" cy="12" r="9" stroke="currentColor" stroke-width="2.2"/>
+        <path d="M12 7.5v5.5" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>
+        <circle cx="12" cy="16.5" r="1.4" fill="currentColor"/>
+      </svg>
+    </div>
+    <h3 id="absenBlockedTitle" class="absen-blocked-title">Absen Masuk Ditolak</h3>
+    <p id="absenBlockedDesc" class="absen-blocked-desc">
+      Tidak bisa masuk absen karena belum waktunya. Silakan tunggu hingga jadwal dibuka.
+    </p>
+    <div id="absenBlockedTimer" class="absen-blocked-timer">00:00:00</div>
+    <div class="absen-blocked-actions">
+      <button type="button" class="btn-red" onclick="kembaliKeLoginAwalDariBlokir()">Kembali</button>
+    </div>
+  </div>
+</div>
+
 <div id="globalLoading" class="loading-backdrop" role="status" aria-live="polite" aria-busy="true">
   <div class="loading-card">
     <div class="mbg-spinner"></div>
@@ -1127,6 +1218,7 @@
   const USERS_STORAGE_KEY = "sppg_users", SESSION_KEY = "sppg_active_session_v1", SESSION_GRACE_MS = 60 * 1000;
   const SESSION_LOGOUT_FLAG_KEY = "sppg_session_logged_out_v1";
   const EARLY_MINUTES = 15, LATE_TOLERANCE_MINUTES = 5, LATE_WINDOW_MINUTES = 66;
+  const ABSEN_BLOCKED_AUTO_DISMISS_SEC = 10;
   const PHOTO_34_CONFIG = { ratioW: 3, ratioH: 4, minWidth: 360, maxWidth: 600, maxBytes: 145 * 1024, qualities: [0.82, 0.74, 0.66, 0.58] };
   const PAPER_SPECS = {
     A4: { label: 'A4', wMm: 210, hMm: 297 }, FOLIO: { label: 'Portfolio / F4', wMm: 215, hMm: 330 },
@@ -1159,6 +1251,36 @@
     });
   }
   const toggleModal = (id, show) => { $(id)?.classList.toggle('hidden', !show); syncAdminActionButtonsState(); };
+
+  function hideAbsenBlockedOverlay() {
+    $('absenBlockedOverlay')?.classList.add('hidden');
+  }
+  function kembaliKeLoginAwalDariBlokir() {
+    hideAbsenBlockedOverlay();
+    logout();
+    setAuthPage(0);
+  }
+  function syncAbsenBlockedOverlay(user, info) {
+    const overlay = $('absenBlockedOverlay');
+    if (!overlay) return;
+    if (!currentUserId || !user || user.masuk) {
+      hideAbsenBlockedOverlay();
+      return;
+    }
+    if (!info?.locked || info.secondsLeft <= ABSEN_BLOCKED_AUTO_DISMISS_SEC) {
+      hideAbsenBlockedOverlay();
+      return;
+    }
+    const desc = $('absenBlockedDesc');
+    const timer = $('absenBlockedTimer');
+    if (desc) {
+      desc.textContent = `Tidak bisa masuk absen — belum waktunya (${info.sched.label}, jadwal ${info.startLabel} WIB). Dibuka pukul ${info.openLabel} WIB.`;
+    }
+    if (timer) {
+      timer.textContent = toHMS(info.secondsLeft);
+    }
+    overlay.classList.remove('hidden');
+  }
 
   function sanitizeAndMaskAdminPin() {
     const inp = $('adminPinInput'), overlay = $('adminPinMaskOverlay');
@@ -1548,15 +1670,20 @@
     const txt = $('dashEarlyCountdownText');
     const clk = $('dashEarlyCountdownClock');
     const btnMasuk = $('btnAbsenMasuk');
-    if (!currentUserId || !box || !btnMasuk) return;
+    if (!currentUserId || !box || !btnMasuk) {
+      hideAbsenBlockedOverlay();
+      return;
+    }
     const user = getUsers().find(u => u.id === currentUserId);
     if (!user || user.masuk) {
       box.classList.add('hidden');
+      hideAbsenBlockedOverlay();
       btnMasuk.disabled = false;
       btnMasuk.textContent = 'Absen Masuk';
       return;
     }
     const info = getEarlyLockInfo(user);
+    syncAbsenBlockedOverlay(user, info);
     if (info.locked && info.secondsLeft > 0) {
       box.classList.remove('hidden');
       if (txt) txt.textContent = `Absen masuk ditolak — belum waktunya (${info.sched.label}, jadwal ${info.startLabel} WIB). Dibuka pukul ${info.openLabel} WIB:`;
@@ -1682,6 +1809,7 @@
   }
   function logout() {
     if (earlyCountdownTimer) { clearInterval(earlyCountdownTimer); earlyCountdownTimer = null; }
+    hideAbsenBlockedOverlay();
     clearSession(true); currentUserId = null; isAdminAuthenticated = false; syncAdminActionButtonsState(); setAuthPage(0); setContainerMode(true); $('userDashboard').classList.add('hidden'); $('adminDashboard').classList.add('hidden'); $('authSection').classList.remove('hidden');
   }
   function hapusUser(id) { if (!isAdminAuthenticated || !confirm("Hapus relawan?")) return; saveUsers(getUsers().filter(u => u.id !== id)); renderAdminTable(); }
