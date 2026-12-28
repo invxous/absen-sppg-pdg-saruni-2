@@ -304,6 +304,21 @@
 
     .hidden { display: none !important; }
 
+    .email-suggest-box {
+      position: absolute; left: 0; right: 0; top: calc(100% - 10px); z-index: 40;
+      background: #ffffff; border: 1px solid var(--mbg-border); border-radius: 10px;
+      box-shadow: 0 10px 24px rgba(11, 31, 68, 0.14); max-height: 196px; overflow-y: auto;
+    }
+    .email-suggest-item {
+      display: flex; align-items: center; justify-content: space-between;
+      width: 100%; text-align: left; padding: 9px 13px; border: none;
+      border-bottom: 1px solid #f1f5f9; background: transparent;
+      color: rgba(0, 0, 0, 0.5); font-style: italic; font-size: var(--fs-sm);
+      font-weight: 500; cursor: pointer; letter-spacing: 0.01em;
+    }
+    .email-suggest-item:last-child { border-bottom: none; }
+    .email-suggest-item:hover { background: rgba(11, 31, 68, 0.05); color: rgba(0, 0, 0, 0.72); }
+
     .status-box {
       background: rgba(207, 164, 70, 0.3);
       backdrop-filter: blur(6px);
@@ -933,19 +948,11 @@
     <label for="regEmail">E-mail (untuk login)</label>
     <div style="position:relative;">
       <input type="email" id="regEmail" style="margin-bottom:14px;" oninput="handleRegEmailInput(this)" onfocus="handleRegEmailInput(this)" onblur="hideRegEmailSuggestionsDelayed()" autocomplete="off">
-      <div id="regEmailSuggestions" class="hidden" style="position:absolute; left:0; right:0; top:calc(100% - 10px); z-index:40; background:#ffffff; border:1px solid var(--mbg-border); border-radius:8px; box-shadow:0 8px 20px rgba(11,31,68,0.14); max-height:190px; overflow-y:auto;"></div>
+      <div id="regEmailSuggestions" class="email-suggest-box hidden" role="listbox" aria-label="Saran domain email"></div>
     </div>
 
     <label for="regShift">Divisi / Bagian</label>
-    <select id="regShift" onchange="toggleRegSecurityShiftUI()"></select>
-
-    <div id="regSecurityShiftWrap" class="hidden">
-      <label for="regSecurityShift">Shift Keamanan</label>
-      <select id="regSecurityShift">
-        <option value="PAGI">SHIFT PAGI</option>
-        <option value="MALAM">SHIFT MALAM</option>
-      </select>
-    </div>
+    <select id="regShift"></select>
 
     <div class="stack-gap">
       <button class="btn-primary" type="button" onclick="daftarAkun()">Simpan</button>
@@ -1475,10 +1482,10 @@
     const matches = REG_EMAIL_DOMAINS.filter(d => d.startsWith(typedDomain));
     const list = matches.length ? matches : REG_EMAIL_DOMAINS;
     box.innerHTML = list.map(domain => `
-      <button type="button"
-        onmousedown="event.preventDefault(); pilihSaranEmail('${domain}');"
-        style="display:block; width:100%; text-align:left; padding:9px 12px; border:none; border-bottom:1px solid #eef2f7; background:#ffffff; color:var(--mbg-navy); font-size:var(--fs-sm); font-weight:600; cursor:pointer;">
-        ${escapeHtml(localPart || 'nama')}<strong style="color:var(--mbg-navy-2);">${escapeHtml(domain)}</strong>
+      <button type="button" class="email-suggest-item"
+        onmousedown="event.preventDefault(); pilihSaranEmail('${domain}');">
+        <span>${escapeHtml(localPart || 'nama')}${escapeHtml(domain)}</span>
+        <span style="font-size:10px;opacity:0.75;">Pilih</span>
       </button>
     `).join('');
     box.classList.remove('hidden');
@@ -1488,11 +1495,6 @@
     const entries = Object.entries(DIVISION_SCHEDULES);
     sel.innerHTML = entries.map(([code, v]) => `<option value="${escapeHtml(code)}">${escapeHtml(formatDivisionDisplayText(v.name))}</option>`).join('');
   }
-  function toggleRegSecurityShiftUI() {
-    const code = normalizeDivisionCode($('regShift')?.value || '');
-    const isSec = code === 'KEAMANAN' || Boolean(DIVISION_SCHEDULES[code]?.isSecurity);
-    $('regSecurityShiftWrap')?.classList.toggle('hidden', !isSec);
-  }
   function bukaModalDaftarAkun() {
     hideRegEmailSuggestions();
     syncRegDivisionSelect();
@@ -1500,8 +1502,6 @@
     if ($('regEmail')) $('regEmail').value = '';
     const sel = $('regShift');
     if (sel) sel.value = DIVISION_SCHEDULES.KETUA ? 'KETUA' : (sel.options[0]?.value || '');
-    if ($('regSecurityShift')) $('regSecurityShift').value = 'PAGI';
-    toggleRegSecurityShiftUI();
     toggleModal('modalDaftarAkun', true);
   }
   function daftarAkun() {
@@ -1515,15 +1515,14 @@
     if (users.some(u => String(u.email || '').toLowerCase() === email)) return showToast("E-mail tersebut sudah terdaftar.", "error");
     const schedMeta = DIVISION_SCHEDULES[code];
     const isSec = Boolean(schedMeta.isSecurity || code === 'KEAMANAN');
-    const securityShift = isSec ? (($('regSecurityShift')?.value === 'MALAM') ? 'MALAM' : 'PAGI') : null;
-    const labelDivisi = formatShiftLabelDisplay(schedMeta.name, isSec, securityShift);
+    const labelDivisi = formatDivisionDisplayText(schedMeta.name);
     users.push({
       id: 'rel_' + Date.now(),
       nama,
       email,
       divisionCode: code,
       divisi: labelDivisi,
-      ...(isSec ? { securityShift } : {}),
+      ...(isSec ? { securityShift: 'PAGI' } : {}),
       masuk: null,
       pulang: null,
       status: 'Belum Hadir',
