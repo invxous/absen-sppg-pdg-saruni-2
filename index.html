@@ -925,14 +925,30 @@
 
 <div id="modalDaftarAkun" class="modal-backdrop hidden">
   <div class="modal-card" style="text-align:left;">
-    <h3 style="margin:0 0 12px; color:var(--mbg-navy); text-align:center;">Daftarkan Akun Relawan (Admin)</h3>
-    <label for="regNama">Nama Lengkap Relawan</label><input type="text" id="regNama">
-    <label for="regEmail">E-mail Terdaftar (untuk Login)</label><input type="email" id="regEmail">
-    <label for="regShift">Pilih Divisi / Ketik Divisi Baru</label>
-    <input type="text" id="regShift" list="regShiftList">
-    <datalist id="regShiftList"></datalist>
+    <h3 style="margin:0 0 12px; color:var(--mbg-navy); text-align:center;">Daftar Akun</h3>
+
+    <label for="regNama">Nama Lengkap</label>
+    <input type="text" id="regNama" oninput="formatRegNamaInput(this)" autocomplete="off">
+
+    <label for="regEmail">E-mail (untuk login)</label>
+    <div style="position:relative;">
+      <input type="email" id="regEmail" style="margin-bottom:14px;" oninput="handleRegEmailInput(this)" onfocus="handleRegEmailInput(this)" onblur="hideRegEmailSuggestionsDelayed()" autocomplete="off">
+      <div id="regEmailSuggestions" class="hidden" style="position:absolute; left:0; right:0; top:calc(100% - 10px); z-index:40; background:#ffffff; border:1px solid var(--mbg-border); border-radius:8px; box-shadow:0 8px 20px rgba(11,31,68,0.14); max-height:190px; overflow-y:auto;"></div>
+    </div>
+
+    <label for="regShift">Divisi / Bagian</label>
+    <select id="regShift" onchange="toggleRegSecurityShiftUI()"></select>
+
+    <div id="regSecurityShiftWrap" class="hidden">
+      <label for="regSecurityShift">Shift Keamanan</label>
+      <select id="regSecurityShift">
+        <option value="PAGI">SHIFT PAGI</option>
+        <option value="MALAM">SHIFT MALAM</option>
+      </select>
+    </div>
+
     <div class="stack-gap">
-      <button class="btn-primary" type="button" onclick="daftarAkun()">Simpan Akun Relawan</button>
+      <button class="btn-primary" type="button" onclick="daftarAkun()">Simpan</button>
       <button class="btn-red" type="button" onclick="toggleModal('modalDaftarAkun', false)">Batal</button>
     </div>
   </div>
@@ -1026,10 +1042,11 @@
     LETTER: { label: 'Letter', wMm: 215.9, hMm: 279.4 }, LEGAL: { label: 'Legal', wMm: 215.9, hMm: 355.6 },
     A3: { label: 'A3', wMm: 297, hMm: 420 }, TABLOID: { label: 'Tabloid / Ledger', wMm: 279.4, hMm: 431.8 }
   };
+  const REG_EMAIL_DOMAINS = ['@gmail.com', '@yahoo.com', '@yahoo.co.id', '@hotmail.com', '@outlook.co.id', '@outlook.com'];
 
   let pendingExportFormat = 'PDF', isSyncingCloud = false, lastCloudPushAt = 0, lastManualSyncAt = 0, cloudPollTimer = null;
   let pendingFullFotoData = undefined, pendingAbsenPhotoData = null, loadingCount = 0, isAdminPinRevealed = false;
-  let currentUserId = null, isAdminAuthenticated = false, adminResetOtpCache = null;
+  let currentUserId = null, isAdminAuthenticated = false, adminResetOtpCache = null, regEmailHideTimer = null;
   let currentFacingMode = 'user', currentGPS = null, currentAreaName = null, toastTimer = null;
   let authPage = 0, dragStartX = 0, dragStartY = 0, dragDeltaX = 0, isDragging = false, isHorizontalGesture = false;
 
@@ -1369,7 +1386,7 @@
     const rows = getSortedAdminUsers(all.filter(u => (!q || [u.nama, u.email, u.divisi, u.catatan].some(v => String(v || '').toLowerCase().includes(q))) && (sf === 'ALL' || u.status === sf)));
     $('adminTableBody').innerHTML = rows.length ? rows.map((u, i) => {
       const sched = getSchedule(u), st = getStatusStyle(u.status), fotoUrl = normalizePhotoUrl(u.fotoMasuk);
-      return `<tr class="${st.row}"><td>${i + 1}</td><td style="text-align:left;font-weight:600;">${escapeHtml(u.nama)}</td><td style="text-align:left;">${escapeHtml(u.email)}</td><td>${renderDivisionHtml(u.divisi || sched.label, sched.isSecurity, sched.code)}</td><td><div class="sched-stack"><strong>${escapeHtml(sched.start)} WIB</strong><span class="loc-coord">(${escapeHtml(getRentang(sched.start))})</span></div></td><td class="${st.time}">${escapeHtml(u.masuk || '00:00:00')}</td><td>${escapeHtml(u.pulang || '00:00:00')}</td><td>${escapeHtml((u.masuk && u.pulang) ? hitungDurasi(u.masuk, u.pulang) : '00:00:00')}</td><td>${fotoUrl ? `<img src="${escapeHtml(fotoUrl)}" class="thumb" onclick="$('lightboxImg').src=this.src;toggleModal('modalLightbox',true)">` : '-'}</td><td style="text-align:left;"><div class="loc-area">${escapeHtml(u.areaLokasiMasuk || '-')}</div><div class="loc-coord">${escapeHtml(u.lokasiMasuk || '-')}</div></td><td><span class="badge ${st.badge}">${escapeHtml(u.status)}</span></td><td>${escapeHtml(u.catatan || '-')}</td><td><div class="action-btns"><button class="btn-blue btn-sm" type="button" onclick="bukaModalEditPenuh('${u.id}')">Penuh</button><button class="btn-red btn-sm" type="button" onclick="hapusUser('${u.id}')">Hapus</button></div></td></tr>`;
+      return `<tr class="${st.row}"><td>${i + 1}</td><td style="text-align:left;font-weight:600;">${escapeHtml(String(u.nama || '').toUpperCase())}</td><td style="text-align:left;">${escapeHtml(String(u.email || '').toLowerCase())}</td><td>${renderDivisionHtml(u.divisi || sched.label, sched.isSecurity, sched.code)}</td><td><div class="sched-stack"><strong>${escapeHtml(sched.start)} WIB</strong><span class="loc-coord">(${escapeHtml(getRentang(sched.start))})</span></div></td><td class="${st.time}">${escapeHtml(u.masuk || '00:00:00')}</td><td>${escapeHtml(u.pulang || '00:00:00')}</td><td>${escapeHtml((u.masuk && u.pulang) ? hitungDurasi(u.masuk, u.pulang) : '00:00:00')}</td><td>${fotoUrl ? `<img src="${escapeHtml(fotoUrl)}" class="thumb" onclick="$('lightboxImg').src=this.src;toggleModal('modalLightbox',true)">` : '-'}</td><td style="text-align:left;"><div class="loc-area">${escapeHtml(u.areaLokasiMasuk || '-')}</div><div class="loc-coord">${escapeHtml(u.lokasiMasuk || '-')}</div></td><td><span class="badge ${st.badge}">${escapeHtml(u.status)}</span></td><td>${escapeHtml(u.catatan || '-')}</td><td><div class="action-btns"><button class="btn-blue btn-sm" type="button" onclick="bukaModalEditPenuh('${u.id}')">Penuh</button><button class="btn-red btn-sm" type="button" onclick="hapusUser('${u.id}')">Hapus</button></div></td></tr>`;
     }).join('') : `<tr><td colspan="13" style="padding:18px;color:var(--mbg-muted);">Tidak ada data.</td></tr>`;
     $('statTotal').textContent = all.length; $('statOk').textContent = counts.ok; $('statLate').textContent = counts.late; $('statWait').textContent = counts.wait;
   }
@@ -1390,7 +1407,7 @@
     const users = getUsers(), user = users.find(u => u.id === currentUserId); if (!user) return logout();
     const sched = getSchedule(user), st = getStatusStyle(user.status);
     setContainerMode(true); $('authSection').classList.add('hidden'); $('adminDashboard').classList.add('hidden'); $('userDashboard').classList.remove('hidden');
-    $('dashNama').innerHTML = `<span>${escapeHtml(user.nama)}</span>${VERIFIED_BADGE_SVG}`;
+    $('dashNama').innerHTML = `<span>${escapeHtml(String(user.nama || '').toUpperCase())}</span>${VERIFIED_BADGE_SVG}`;
     $('dashShift').textContent = formatDivisionDisplayText(sched.label); $('dashStatus').className = `badge ${st.badge}`; $('dashStatus').textContent = user.status;
     $('dashMasuk').textContent = user.masuk || '00:00:00'; $('dashPulang').textContent = user.pulang || '00:00:00';
     $('dashAturanJam').textContent = `Rentang Tepat Waktu: ${getRentang(sched.start)} WIB`;
@@ -1420,12 +1437,112 @@
   function logout() { clearSession(true); currentUserId = null; isAdminAuthenticated = false; setAuthPage(0); setContainerMode(true); $('userDashboard').classList.add('hidden'); $('adminDashboard').classList.add('hidden'); $('authSection').classList.remove('hidden'); }
   function hapusUser(id) { if (!confirm("Hapus relawan?")) return; saveUsers(getUsers().filter(u => u.id !== id)); renderAdminTable(); }
   function resetAbsenHarian() { if (!confirm("Reset absensi hari ini?")) return; saveUsers(getUsers().map(u => ({ ...u, masuk: null, pulang: null, status: 'Belum Hadir', fotoMasuk: null, lokasiMasuk: null, areaLokasiMasuk: null }))); renderAdminTable(); }
-  function bukaModalDaftarAkun() { $('regNama').value = ''; $('regEmail').value = ''; $('regShift').value = 'Ketua'; toggleModal('modalDaftarAkun', true); }
-  function daftarAkun() { const nama = $('regNama').value.trim(), email = $('regEmail').value.trim().toLowerCase(), div = $('regShift').value.trim() || 'Ketua'; if (!nama || !email) return; const users = getUsers(); users.push({ id: 'rel_' + Date.now(), nama, email, divisionCode: normalizeDivisionCode(div) || 'KETUA', divisi: div, status: 'Belum Hadir' }); saveUsers(users); toggleModal('modalDaftarAkun', false); renderAdminTable(); }
-  function bukaModalEditPenuh(id) { const u = getUsers().find(x => x.id === id); if (!u) return; $('editFullId').value = u.id; $('editFullNama').value = u.nama; $('editFullEmail').value = u.email; $('editFullMasuk').value = u.masuk || ''; $('editFullPulang').value = u.pulang || ''; $('editFullCatatan').value = u.catatan || ''; $('editFullArea').value = u.areaLokasiMasuk || ''; $('editFullCoord').value = u.lokasiMasuk || ''; pendingFullFotoData = undefined; toggleModal('modalEditRelawan', true); }
+
+  /* === PENDAFTARAN AKUN RELAWAN === */
+  function formatRegNamaInput(input) {
+    if (!input) return;
+    const start = input.selectionStart ?? input.value.length;
+    const upper = String(input.value || '').toUpperCase();
+    if (input.value !== upper) {
+      input.value = upper;
+      try { input.setSelectionRange(start, start); } catch {}
+    }
+  }
+  function hideRegEmailSuggestions() { $('regEmailSuggestions')?.classList.add('hidden'); }
+  function hideRegEmailSuggestionsDelayed() { clearTimeout(regEmailHideTimer); regEmailHideTimer = setTimeout(hideRegEmailSuggestions, 160); }
+  function pilihSaranEmail(domain) {
+    const inp = $('regEmail'); if (!inp) return;
+    const raw = String(inp.value || '').toLowerCase();
+    const atIndex = raw.indexOf('@');
+    const localPart = atIndex >= 0 ? raw.slice(0, atIndex) : raw;
+    inp.value = `${localPart}${domain}`;
+    hideRegEmailSuggestions();
+    inp.focus();
+  }
+  function handleRegEmailInput(input) {
+    if (!input) return;
+    const start = input.selectionStart ?? input.value.length;
+    const lower = String(input.value || '').toLowerCase();
+    if (input.value !== lower) {
+      input.value = lower;
+      try { input.setSelectionRange(start, start); } catch {}
+    }
+    const box = $('regEmailSuggestions'); if (!box) return;
+    const atIdx = lower.indexOf('@');
+    if (atIdx === -1) { hideRegEmailSuggestions(); return; }
+    const localPart = lower.slice(0, atIdx);
+    const typedDomain = lower.slice(atIdx);
+    const matches = REG_EMAIL_DOMAINS.filter(d => d.startsWith(typedDomain));
+    const list = matches.length ? matches : REG_EMAIL_DOMAINS;
+    box.innerHTML = list.map(domain => `
+      <button type="button"
+        onmousedown="event.preventDefault(); pilihSaranEmail('${domain}');"
+        style="display:block; width:100%; text-align:left; padding:9px 12px; border:none; border-bottom:1px solid #eef2f7; background:#ffffff; color:var(--mbg-navy); font-size:var(--fs-sm); font-weight:600; cursor:pointer;">
+        ${escapeHtml(localPart || 'nama')}<strong style="color:var(--mbg-navy-2);">${escapeHtml(domain)}</strong>
+      </button>
+    `).join('');
+    box.classList.remove('hidden');
+  }
+  function syncRegDivisionSelect() {
+    const sel = $('regShift'); if (!sel) return;
+    const entries = Object.entries(DIVISION_SCHEDULES);
+    sel.innerHTML = entries.map(([code, v]) => `<option value="${escapeHtml(code)}">${escapeHtml(formatDivisionDisplayText(v.name))}</option>`).join('');
+  }
+  function toggleRegSecurityShiftUI() {
+    const code = normalizeDivisionCode($('regShift')?.value || '');
+    const isSec = code === 'KEAMANAN' || Boolean(DIVISION_SCHEDULES[code]?.isSecurity);
+    $('regSecurityShiftWrap')?.classList.toggle('hidden', !isSec);
+  }
+  function bukaModalDaftarAkun() {
+    hideRegEmailSuggestions();
+    syncRegDivisionSelect();
+    if ($('regNama')) $('regNama').value = '';
+    if ($('regEmail')) $('regEmail').value = '';
+    const sel = $('regShift');
+    if (sel) sel.value = DIVISION_SCHEDULES.KETUA ? 'KETUA' : (sel.options[0]?.value || '');
+    if ($('regSecurityShift')) $('regSecurityShift').value = 'PAGI';
+    toggleRegSecurityShiftUI();
+    toggleModal('modalDaftarAkun', true);
+  }
+  function daftarAkun() {
+    const nama = String($('regNama')?.value || '').trim().toUpperCase();
+    const email = String($('regEmail')?.value || '').trim().toLowerCase();
+    const code = normalizeDivisionCode($('regShift')?.value || '');
+    if (!nama) return showToast("Nama lengkap wajib diisi.", "error");
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return showToast("Masukkan e-mail yang valid.", "error");
+    if (!code || !DIVISION_SCHEDULES[code]) return showToast("Pilih divisi yang sudah terdaftar di database.", "error");
+    const users = getUsers();
+    if (users.some(u => String(u.email || '').toLowerCase() === email)) return showToast("E-mail tersebut sudah terdaftar.", "error");
+    const schedMeta = DIVISION_SCHEDULES[code];
+    const isSec = Boolean(schedMeta.isSecurity || code === 'KEAMANAN');
+    const securityShift = isSec ? (($('regSecurityShift')?.value === 'MALAM') ? 'MALAM' : 'PAGI') : null;
+    const labelDivisi = formatShiftLabelDisplay(schedMeta.name, isSec, securityShift);
+    users.push({
+      id: 'rel_' + Date.now(),
+      nama,
+      email,
+      divisionCode: code,
+      divisi: labelDivisi,
+      ...(isSec ? { securityShift } : {}),
+      masuk: null,
+      pulang: null,
+      status: 'Belum Hadir',
+      catatan: '',
+      fotoMasuk: null,
+      lokasiMasuk: null,
+      areaLokasiMasuk: null
+    });
+    saveUsers(users);
+    hideRegEmailSuggestions();
+    toggleModal('modalDaftarAkun', false);
+    renderAdminTable();
+    showToast(`Akun ${nama} berhasil didaftarkan.`, "success");
+  }
+
+  function bukaModalEditPenuh(id) { const u = getUsers().find(x => x.id === id); if (!u) return; $('editFullId').value = u.id; $('editFullNama').value = String(u.nama || '').toUpperCase(); $('editFullEmail').value = String(u.email || '').toLowerCase(); $('editFullMasuk').value = u.masuk || ''; $('editFullPulang').value = u.pulang || ''; $('editFullCatatan').value = u.catatan || ''; $('editFullArea').value = u.areaLokasiMasuk || ''; $('editFullCoord').value = u.lokasiMasuk || ''; pendingFullFotoData = undefined; toggleModal('modalEditRelawan', true); }
   function previewFullEditFoto(input) { const f = input?.files?.[0]; if (f) convertImageFileTo34Compressed(f).then(s => { pendingFullFotoData = s.dataUrl; }); }
   function hapusFotoFullEdit() { pendingFullFotoData = null; }
-  function simpanEditPenuhRelawan() { const id = $('editFullId').value, users = getUsers(), i = users.findIndex(x => x.id === id); if (i === -1) return; users[i] = { ...users[i], nama: $('editFullNama').value.trim(), email: $('editFullEmail').value.trim().toLowerCase(), masuk: $('editFullMasuk').value.trim() || null, pulang: $('editFullPulang').value.trim() || null, catatan: $('editFullCatatan').value.trim(), areaLokasiMasuk: $('editFullArea').value.trim() || null, lokasiMasuk: $('editFullCoord').value.trim() || null, fotoMasuk: pendingFullFotoData !== undefined ? pendingFullFotoData : users[i].fotoMasuk }; saveUsers(users); toggleModal('modalEditRelawan', false); renderAdminTable(); }
+  function simpanEditPenuhRelawan() { const id = $('editFullId').value, users = getUsers(), i = users.findIndex(x => x.id === id); if (i === -1) return; users[i] = { ...users[i], nama: $('editFullNama').value.trim().toUpperCase(), email: $('editFullEmail').value.trim().toLowerCase(), masuk: $('editFullMasuk').value.trim() || null, pulang: $('editFullPulang').value.trim() || null, catatan: $('editFullCatatan').value.trim(), areaLokasiMasuk: $('editFullArea').value.trim() || null, lokasiMasuk: $('editFullCoord').value.trim() || null, fotoMasuk: pendingFullFotoData !== undefined ? pendingFullFotoData : users[i].fotoMasuk }; saveUsers(users); toggleModal('modalEditRelawan', false); renderAdminTable(); }
   function bukaModalAbsenMasuk() {
     pendingAbsenPhotoData = null; currentAreaName = null; setNativeCameraFacing(currentFacingMode); toggleModal('modalAbsenMasuk', true);
     navigator.geolocation?.getCurrentPosition(async p => {
@@ -1561,8 +1678,8 @@
       const sched = getSchedule(u);
       return [
         idx + 1,
-        u.nama || '',
-        u.email || '',
+        String(u.nama || '').toUpperCase(),
+        String(u.email || '').toLowerCase(),
         formatShiftLabelDisplay(u.divisi || sched.label, sched.isSecurity, sched.code),
         `${sched.start} WIB (${getRentang(sched.start)})`,
         u.masuk || '00:00:00',
