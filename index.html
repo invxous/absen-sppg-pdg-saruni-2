@@ -158,7 +158,7 @@
     .pin-mask-wrap { position: relative; flex: 1; display: flex; align-items: center; min-width: 0; }
     .pin-mask-wrap input.pin-secret-input { position: relative; z-2; color: transparent; caret-color: #111827; -webkit-text-fill-color: transparent; background: transparent; }
     .pin-mask-wrap.is-revealed input.pin-secret-input { color: #111827; -webkit-text-fill-color: #111827; }
-    .pin-mask-overlay { position: absolute; left: 10px; right: 10px; top: 50%; transform: translateY(-50%); z-index: 1; pointer-events: none; font-size: 15px; letter-spacing: 0.25em; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pin-mask-overlay { position: absolute; left: 10px; right: 10px; top: 50%; transform: translateY(-50%); z-1; pointer-events: none; font-size: 15px; letter-spacing: 0.25em; color: #111827; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .pin-mask-wrap.is-revealed .pin-mask-overlay { display: none; }
 
     .forgot-row { display: flex; justify-content: flex-end; margin: -4px 0 16px; }
@@ -947,7 +947,7 @@
     <label for="newDivName">Nama Divisi Baru</label>
     <input type="text" id="newDivName" placeholder="Contoh: Quality Control">
     <div class="two-col-inputs">
-      <div><label for="newDivStart">Jadwal Masuk (WIB)</label><input type="time" id="newDivStart" value="08:00"></div>
+      <div><label for="newDivStart">Jadwal Masuk (WIB)</label><input type="time" id="newDivStart" value="08:00" lang="id" data-hour-format="24"></div>
       <div><label for="newDivHours">Durasi Kerja (Jam)</label><input type="number" id="newDivHours" min="1" max="24" value="8"></div>
     </div>
     <div class="checkbox-row">
@@ -956,7 +956,7 @@
     </div>
     <div id="newDivNightWrap" class="hidden">
       <label for="newDivNightStart">Jadwal Masuk Shift Malam (WIB)</label>
-      <input type="time" id="newDivNightStart" value="20:00">
+      <input type="time" id="newDivNightStart" value="20:00" lang="id" data-hour-format="24">
     </div>
     <div class="stack-gap">
       <button class="btn-primary" type="button" onclick="simpanDivisiBaru()">Simpan &amp; Sinkronkan Realtime</button>
@@ -969,7 +969,7 @@
   <div class="modal-card modal-wide" style="text-align:left;">
     <h3 style="margin:0 0 6px; color:var(--mbg-navy); text-align:center;">Pengaturan Jadwal Masuk Semua Divisi</h3>
     <p class="note" style="margin:0 0 12px;">
-      Toleransi baku: buka <strong>-15 mnt</strong>, tepat waktu <strong>+5 mnt</strong>, batas telat <strong>+66 mnt</strong>.
+      Toleransi baku: buka <strong>-15 mnt</strong>, tepat waktu <strong>+5 mnt</strong>, batas telat <strong>+66 mnt</strong> (format 24 jam).
     </p>
     <div id="schedEditorList" class="sched-grid"></div>
     <div class="stack-gap">
@@ -1227,6 +1227,7 @@
   const getDeletedDivisions = () => { try { const r = JSON.parse(safeStorageGet(DELETED_DIVISIONS_KEY, '[]') || '[]'); return Array.isArray(r) ? r.map(normalizeDivisionCode).filter(Boolean) : []; } catch { return []; } };
   const setDeletedDivisions = list => { const u = [...new Set((list || []).map(normalizeDivisionCode).filter(Boolean))]; safeStorageSet(DELETED_DIVISIONS_KEY, JSON.stringify(u)); return u; };
   const normalizeTimeHHMM = raw => { const m = String(raw || '').trim().match(/^(\d{1,2}):([0-5]\d)(?::[0-5]\d)?$/); return m && Number(m[1]) <= 23 ? `${String(Number(m[1])).padStart(2, '0')}:${m[2]}` : null; };
+  const formatTime24Hour = raw => { const norm = normalizeTimeHHMM(raw) || '08:00'; const [h, m] = norm.split(':'); return `${String(Number(h) % 24).padStart(2, '0')}:${m}`; };
   const extractDriveIdFromUrl = url => { const m = String(url || '').trim().match(/[?&]id=([a-zA-Z0-9_-]+)/) || String(url || '').trim().match(/\/file\/d\/([a-zA-Z0-9_-]+)/); return m?.[1] || ''; };
   const normalizePhotoUrl = url => { const s = String(url || '').trim(); if (!s) return ''; if (s.startsWith('data:image/')) return s; const id = extractDriveIdFromUrl(s); return id ? `https://drive.google.com/thumbnail?id=${id}&sz=w640` : s; };
 
@@ -1625,7 +1626,7 @@
   function simpanDivisiBaru() {
     const n = $('newDivName').value.trim(); if (!n) return;
     const k = normalizeDivisionCode(n);
-    DIVISION_SCHEDULES[k] = { name: n, start: $('newDivStart').value || '08:00', workHours: Number($('newDivHours').value) || 8, isSecurity: $('newDivTwoShift').checked, isCustom: true };
+    DIVISION_SCHEDULES[k] = { name: n, start: formatTime24Hour($('newDivStart').value || '08:00'), workHours: Number($('newDivHours').value) || 8, isSecurity: $('newDivTwoShift').checked, isCustom: true };
     setDeletedDivisions(getDeletedDivisions().filter(x => x !== k));
     safeStorageSet(DIVISION_SCHEDULES_KEY, JSON.stringify(DIVISION_SCHEDULES));
     syncOrderSlots12UI();
@@ -1635,7 +1636,7 @@
 
   function formatToleranceSummary(startHHMM, isSecurity = false, nightHHMM = '20:00') {
     const toMin = hhmm => { const m = String(hhmm || '08:00').match(/^(\d{1,2}):([0-5]\d)$/); return m ? Number(m[1]) * 60 + Number(m[2]) : 480; };
-    const fmt = min => { const norm = ((min % 1440) + 1440) % 1440; return `${String(Math.floor(norm / 60)).padStart(2, '0')}:${String(norm % 60).padStart(2, '0')}`; };
+    const fmt = min => { const norm = ((min % 1440) + 1440) % 1440; return formatTime24Hour(`${String(Math.floor(norm / 60)).padStart(2, '0')}:${String(norm % 60).padStart(2, '0')}`); };
     const baseStart = toMin(startHHMM);
     const pagiInfo = `Buka ${fmt(baseStart - EARLY_MINUTES)} • Tepat ${fmt(baseStart)}–${fmt(baseStart + LATE_TOLERANCE_MINUTES)} • Batas telat ${fmt(baseStart + LATE_WINDOW_MINUTES)} WIB`;
     if (!isSecurity) return pagiInfo;
@@ -1643,8 +1644,8 @@
     return `Pagi: ${pagiInfo} | Malam: buka ${fmt(nightStart - EARLY_MINUTES)} • Tepat ${fmt(nightStart)}–${fmt(nightStart + LATE_TOLERANCE_MINUTES)} • Batas telat ${fmt(nightStart + LATE_WINDOW_MINUTES)} WIB`;
   }
   function updateSchedRowToleranceInfo(code) {
-    const startVal = $(`schedStart_${code}`)?.value || '08:00', nightEl = $(`schedNight_${code}`), infoEl = $(`schedInfo_${code}`);
-    if (infoEl) infoEl.textContent = formatToleranceSummary(startVal, Boolean(nightEl), nightEl?.value || '20:00');
+    const startVal = formatTime24Hour($(`schedStart_${code}`)?.value || '08:00'), nightEl = $(`schedNight_${code}`), infoEl = $(`schedInfo_${code}`);
+    if (infoEl) infoEl.textContent = formatToleranceSummary(startVal, Boolean(nightEl), formatTime24Hour(nightEl?.value || '20:00'));
   }
   function hapusBarisJadwalDivisi(code) {
     if (!isAdminAuthenticated) return;
@@ -1660,17 +1661,18 @@
   }
   function bukaModalJadwalDivisi() {
     $('schedEditorList').innerHTML = Object.entries(DIVISION_SCHEDULES).map(([k, v]) => {
-      const startVal = normalizeTimeHHMM(v.start) || '08:00', nightVal = normalizeTimeHHMM(v.nightStart) || '20:00', hoursVal = Number(v.workHours) || (v.isSecurity ? 12 : 8);
-      return `<div class="sched-row" data-div-code="${escapeHtml(k)}"><div class="sched-row-body"><div><label class="div-upper" for="schedStart_${escapeHtml(k)}">${escapeHtml(formatDivisionDisplayText(v.name))}</label><div class="sched-sub">${v.isSecurity ? '2 Shift (Pagi & Malam)' : '1 Shift Harian'}</div></div><div><label class="sched-sub" for="schedStart_${escapeHtml(k)}">Jam Masuk</label><input id="schedStart_${escapeHtml(k)}" type="time" value="${escapeHtml(startVal)}" onchange="updateSchedRowToleranceInfo('${escapeHtml(k)}')"></div><div><label class="sched-sub" for="schedHours_${escapeHtml(k)}">Durasi (Jam)</label><input id="schedHours_${escapeHtml(k)}" type="number" min="1" max="24" value="${hoursVal}"></div>${v.isSecurity ? `<div class="sched-night-row"><label for="schedNight_${escapeHtml(k)}">Jam Masuk Malam:</label><input id="schedNight_${escapeHtml(k)}" type="time" value="${escapeHtml(nightVal)}" onchange="updateSchedRowToleranceInfo('${escapeHtml(k)}')"></div>` : ''}<div id="schedInfo_${escapeHtml(k)}" class="sched-tolerance-info">${escapeHtml(formatToleranceSummary(startVal, Boolean(v.isSecurity), nightVal))}</div></div><button type="button" class="btn-del-div-row" title="Hapus divisi" onclick="hapusBarisJadwalDivisi('${escapeHtml(k)}')">&times;</button></div>`;
+      const startVal = formatTime24Hour(v.start), nightVal = formatTime24Hour(v.nightStart || '20:00'), hoursVal = Number(v.workHours) || (v.isSecurity ? 12 : 8);
+      const shiftSubHtml = v.isSecurity ? `<div class="sched-sub">2 Shift (Pagi &amp; Malam)</div>` : '';
+      return `<div class="sched-row" data-div-code="${escapeHtml(k)}"><div class="sched-row-body"><div><label class="div-upper" for="schedStart_${escapeHtml(k)}">${escapeHtml(formatDivisionDisplayText(v.name))}</label>${shiftSubHtml}</div><div><label class="sched-sub" for="schedStart_${escapeHtml(k)}">Jam Masuk</label><input id="schedStart_${escapeHtml(k)}" type="time" lang="id" data-hour-format="24" value="${escapeHtml(startVal)}" onchange="updateSchedRowToleranceInfo('${escapeHtml(k)}')"></div><div><label class="sched-sub" for="schedHours_${escapeHtml(k)}">Durasi (Jam)</label><input id="schedHours_${escapeHtml(k)}" type="number" min="1" max="24" value="${hoursVal}"></div>${v.isSecurity ? `<div class="sched-night-row"><label for="schedNight_${escapeHtml(k)}">Jam Masuk Malam:</label><input id="schedNight_${escapeHtml(k)}" type="time" lang="id" data-hour-format="24" value="${escapeHtml(nightVal)}" onchange="updateSchedRowToleranceInfo('${escapeHtml(k)}')"></div>` : ''}<div id="schedInfo_${escapeHtml(k)}" class="sched-tolerance-info">${escapeHtml(formatToleranceSummary(startVal, Boolean(v.isSecurity), nightVal))}</div></div><button type="button" class="btn-del-div-row" title="Hapus divisi" onclick="hapusBarisJadwalDivisi('${escapeHtml(k)}')">&times;</button></div>`;
     }).join('');
     toggleModal('modalJadwalDivisi', true);
   }
   function simpanJadwalDivisi() {
     Object.keys(DIVISION_SCHEDULES).forEach(k => {
       const startVal = normalizeTimeHHMM($(`schedStart_${k}`)?.value), hoursVal = Number($(`schedHours_${k}`)?.value);
-      if (startVal) DIVISION_SCHEDULES[k].start = startVal;
+      if (startVal) DIVISION_SCHEDULES[k].start = formatTime24Hour(startVal);
       if (hoursVal >= 1 && hoursVal <= 24) DIVISION_SCHEDULES[k].workHours = hoursVal;
-      if (DIVISION_SCHEDULES[k].isSecurity) { const nightVal = normalizeTimeHHMM($(`schedNight_${k}`)?.value); if (nightVal) DIVISION_SCHEDULES[k].nightStart = nightVal; }
+      if (DIVISION_SCHEDULES[k].isSecurity) { const nightVal = normalizeTimeHHMM($(`schedNight_${k}`)?.value); if (nightVal) DIVISION_SCHEDULES[k].nightStart = formatTime24Hour(nightVal); }
     });
     safeStorageSet(DIVISION_SCHEDULES_KEY, JSON.stringify(DIVISION_SCHEDULES));
     pushMetaToCloud({ schedules: DIVISION_SCHEDULES, deletedDivisions: getDeletedDivisions() });
