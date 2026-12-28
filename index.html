@@ -265,9 +265,9 @@
       box-shadow: 0 8px 24px rgba(11, 31, 68, 0.06);
     }
     #userDashboard.card {
-      background: rgba(255, 255, 255, 0.4);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
+      background: #ffffff;
+      border-top: 4px solid var(--mbg-navy);
+      box-shadow: 0 12px 30px rgba(7, 30, 73, 0.08);
     }
     .card h2 { margin: 0 0 6px; font-size: var(--fs-heading); color: var(--mbg-navy); text-align: center; }
 
@@ -347,21 +347,19 @@
     .email-suggest-item:hover { background: rgba(11, 31, 68, 0.05); color: rgba(0, 0, 0, 0.72); }
 
     .status-box {
-      background: rgba(207, 164, 70, 0.3);
-      backdrop-filter: blur(6px);
-      -webkit-backdrop-filter: blur(6px);
+      background: #f2e4c7;
       padding: 16px;
       border-radius: var(--radius-md);
       text-align: center;
       margin-bottom: 16px;
-      border: 1px solid rgba(207, 164, 70, 0.65);
+      border: 1px solid #e5d2a7;
       border-left: 5px solid var(--mbg-gold);
     }
     .rule-note {
       font-size: var(--fs-sm);
       color: var(--mbg-navy);
-      background: rgba(238, 243, 249, 0.65);
-      border: 1px solid var(--mbg-border);
+      background: #f4f5f7;
+      border: 1px solid #e5e7eb;
       border-radius: 8px;
       padding: 8px 10px;
       margin-top: 10px;
@@ -520,7 +518,7 @@
 
     .gps-info { font-size: var(--fs-sm); background: var(--mbg-gold-soft); border: 1px solid #e4cf9b; padding: 9px 12px; border-radius: 8px; margin: 12px 0; color: var(--mbg-navy); text-align: left; }
 
-    .table-wrap { overflow-x: auto; border-radius: var(--radius-md); border: 1px solid var(--mbg-border); background: rgba(255, 255, 255, 0.72); }
+    .table-wrap { overflow-x: auto; border-radius: var(--radius-md); border: 1px solid var(--mbg-border); background: #ffffff; }
     table { width: 100%; border-collapse: collapse; font-size: var(--fs-table); background: transparent; }
     th, td { border: 1px solid var(--mbg-border); padding: clamp(6px, 0.7vw, 9px) clamp(5px, 0.6vw, 8px); text-align: center; vertical-align: middle; }
     th { background: var(--mbg-navy); color: #fff; border-bottom: 2px solid var(--mbg-gold); white-space: nowrap; }
@@ -622,6 +620,7 @@
       font-weight: 600;
       color: #ffffff;
       line-height: 1.45;
+      text-shadow: 0 1px 6px rgba(7, 30, 73, 0.85);
     }
     .absen-blocked-timer {
       font-size: clamp(24px, 3.2vw, 30px);
@@ -633,6 +632,7 @@
       border-radius: 0;
       padding: 4px 0;
       font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 8px rgba(7, 30, 73, 0.85);
     }
     .absen-blocked-actions {
       width: 100%;
@@ -1272,10 +1272,16 @@
       hideAbsenBlockedOverlay();
       return;
     }
+    setContainerMode(false);
+    $('authSection')?.classList.add('hidden');
+    $('adminDashboard')?.classList.add('hidden');
+    $('userDashboard')?.classList.remove('hidden');
+
     const desc = $('absenBlockedDesc');
     const timer = $('absenBlockedTimer');
+    const namaAkun = String(user.nama || user.email || '').trim().toUpperCase();
     if (desc) {
-      desc.textContent = `Tidak bisa masuk absen — belum waktunya (${info.sched.label}, jadwal ${info.startLabel} WIB). Dibuka pukul ${info.openLabel} WIB.`;
+      desc.textContent = `Tidak bisa masuk absen — belum waktunya (${namaAkun} • ${info.sched.label}, jadwal ${info.startLabel} WIB). Dibuka pukul ${info.openLabel} WIB.`;
     }
     if (timer) {
       timer.textContent = toHMS(info.secondsLeft);
@@ -1778,7 +1784,7 @@
   function renderUserDashboard() {
     const users = getUsers(), user = users.find(u => u.id === currentUserId); if (!user) return logout();
     const sched = getSchedule(user), st = getStatusStyle(user.status);
-    setContainerMode(true); $('authSection').classList.add('hidden'); $('adminDashboard').classList.add('hidden'); $('userDashboard').classList.remove('hidden');
+    setContainerMode(false); $('authSection').classList.add('hidden'); $('adminDashboard').classList.add('hidden'); $('userDashboard').classList.remove('hidden');
     $('dashNama').innerHTML = `<span>${escapeHtml(String(user.nama || '').toUpperCase())}</span>${VERIFIED_BADGE_SVG}`;
     $('dashShift').textContent = formatDivisionDisplayText(sched.label); $('dashStatus').className = `badge ${st.badge}`; $('dashStatus').textContent = user.status;
     $('dashMasuk').textContent = user.masuk || '00:00:00'; $('dashPulang').textContent = user.pulang || '00:00:00';
