@@ -296,13 +296,15 @@
     .btn-sm { width: auto; padding: 6px 9px; font-size: var(--fs-xs); white-space: nowrap; }
 
     .btn-daftar-akun,
-    .btn-divisi-baru {
+    .btn-divisi-baru,
+    .btn-pengaturan-divisi {
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
     .btn-daftar-akun svg,
-    .btn-divisi-baru svg {
+    .btn-divisi-baru svg,
+    .btn-pengaturan-divisi svg {
       width: 16px;
       height: 16px;
       flex-shrink: 0;
@@ -774,7 +776,17 @@
             </svg>
             <span>Pendaftaran Divisi Baru</span>
           </button>
-          <button class="btn-outline btn-sm" type="button" onclick="bukaModalJadwalDivisi()">Jadwal Divisi</button>
+          <button class="btn-outline btn-sm btn-pengaturan-divisi" type="button" onclick="bukaModalJadwalDivisi()">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 2.4l.8 1.5a6.8 6.8 0 0 1 1.4.6l1.6-.6 1.2 1.2-.6 1.6c.25.45.46.92.6 1.4l1.5.8v1.7l-1.5.8a6.8 6.8 0 0 1-.6 1.4l.6 1.6-1.2 1.2-1.6-.6a6.8 6.8 0 0 1-1.4.6l-.8 1.5h-1.7l-.8-1.5a6.8 6.8 0 0 1-1.4-.6l-1.6.6-1.2-1.2.6-1.6a6.8 6.8 0 0 1-.6-1.4L4.2 10.5V8.8l1.5-.8a6.8 6.8 0 0 1 .6-1.4l-.6-1.6 1.2-1.2 1.6.6a6.8 6.8 0 0 1 1.4-.6l.8-1.5H12Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <circle cx="11.15" cy="9.65" r="2.1" stroke="currentColor" stroke-width="1.7"/>
+              <path d="M11.15 13.8v4.2M4.5 16.2h13.3M4.5 16.2v2.2M11.15 16.2v2.2M17.8 16.2v2.2" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/>
+              <circle cx="4.5" cy="20.1" r="2.1" stroke="currentColor" stroke-width="1.7"/>
+              <circle cx="11.15" cy="20.1" r="2.1" stroke="currentColor" stroke-width="1.7"/>
+              <circle cx="17.8" cy="20.1" r="2.1" stroke="currentColor" stroke-width="1.7"/>
+            </svg>
+            <span>Pengaturan Divisi</span>
+          </button>
         </div>
       </div>
 
