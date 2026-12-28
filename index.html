@@ -295,12 +295,14 @@
     .btn-outline { background: #fff; color: var(--mbg-navy); border: 1.5px solid var(--mbg-navy); }
     .btn-sm { width: auto; padding: 6px 9px; font-size: var(--fs-xs); white-space: nowrap; }
 
-    .btn-daftar-akun {
+    .btn-daftar-akun,
+    .btn-divisi-baru {
       display: inline-flex;
       align-items: center;
       gap: 6px;
     }
-    .btn-daftar-akun svg {
+    .btn-daftar-akun svg,
+    .btn-divisi-baru svg {
       width: 16px;
       height: 16px;
       flex-shrink: 0;
@@ -762,7 +764,16 @@
             </svg>
             <span>Pendaftaran Akun</span>
           </button>
-          <button class="btn-primary btn-sm" type="button" onclick="bukaModalDivisiBaru()">+ Divisi Baru</button>
+          <button class="btn-primary btn-sm btn-divisi-baru" type="button" onclick="bukaModalDivisiBaru()">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect x="7.2" y="2.2" width="9.6" height="7.6" rx="1.6" stroke="currentColor" stroke-width="2.1" />
+              <path d="M12 9.8v7.7M4.8 14.3h14.4a2.2 2.2 0 0 1 2.2 2.2v1M4.8 14.3a2.2 2.2 0 0 0-2.2 2.2v1" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+              <rect x="2.2" y="17.5" width="5.2" height="4.4" rx="1" fill="currentColor" />
+              <rect x="9.4" y="17.5" width="5.2" height="4.4" rx="1" fill="currentColor" />
+              <rect x="16.6" y="17.5" width="5.2" height="4.4" rx="1" fill="currentColor" />
+            </svg>
+            <span>Pendaftaran Divisi Baru</span>
+          </button>
           <button class="btn-outline btn-sm" type="button" onclick="bukaModalJadwalDivisi()">Jadwal Divisi</button>
         </div>
       </div>
